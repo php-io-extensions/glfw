@@ -17,6 +17,10 @@
 * **API, 1:1**: GLFW_TRUE/FALSE functions return `int` and `glfwSetWindowShouldClose` takes `int`; focus/iconify/maximize callbacks get `int`; `glfwSet*Callback` returns the previous callable; `glfwSetWindowIcon($window, $count, $images)`; `pointer()` is 0 once released; `fromPointer` returns `?static`, null for 0.
 * Audit 0. Homebrew PHP 8.4 NTS and ZTS: the whole suite passes (Linux-only tests skipped), the released-handle probes included; jovian/venusian-glfw passes against it. Not run yet: the icon probes (Linux only) and the Pi.
 
+## 2026-12-02
+
+* **Closed — GLFW 3.3 hosts**: `install-debian-trixie.sh` chose its GLFW twice: the preflight on the caller's pkg-config path, then the build on the distro directory only, so a host with a GLFW 3.4 of its own and the distro's 3.3.10 passed the preflight and failed `configure`. It now chooses once (the distro's when it is 3.4 or newer, else the caller's `glfw3 >= 3.4`, else it stops naming both), prints the choice, and takes the preflight, `PKG_CONFIG_PATH`, the include path and the library path from it. Ubuntu 24.04 ships 3.3.10 and needs a GLFW 3.4 of its own on the pkg-config path. No C or `config.m4` change; version stays 0.11.1.
+
 ## 2026-10-28
 
 * **Version**: 0.11.0 in `PHP_GLFW_VERSION` (`php_glfw.h`), `AGENTS.md`, README and the index; `branch-alias` `dev-main` is `0.11.x-dev`. Promoted with the Venusian 0.11 ecosystem. No API or behaviour change. Built and loaded on Homebrew PHP 8.4 NTS and ZTS (55 passed, 2 skipped each) and the Pi on 8.4 ZTS. On the Pi `WindowTest` and `CallbackTest` hang at their first visible window, under Wayland and Xwayland alike; the other seven files pass.

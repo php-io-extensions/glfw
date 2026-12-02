@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # Installer for the glfw extension on Debian Trixie
-# and compatible systems: Ubuntu 24.04+, Raspberry Pi OS Bookworm/Trixie.
+# and Raspberry Pi OS Bookworm/Trixie. Ubuntu 24.04 ships GLFW 3.3.10 and needs a
+# GLFW 3.4 of its own on the pkg-config path.
 #
 # - Resolves PHP binary, php-config and extension dir automatically
 # - Syncs stubs/*_arginfo.h with stubs/*.stub.php, then compiles with phpize
@@ -87,9 +88,28 @@ PHP_VER_ID="$(php -r 'echo PHP_VERSION_ID;')"
 
 command -v cc >/dev/null 2>&1 || die "cc not found — install: apt install build-essential"
 
-if ! pkg-config --exists 'glfw3 >= 3.4'; then
-    die "glfw3 >= 3.4 not found — install: apt install libglfw3-dev"
+# One GLFW for the whole build: the distro's when it is 3.4 or newer (it is built with
+# Wayland and X11), otherwise the glfw3 >= 3.4 the caller's pkg-config path finds.
+# The preflight, PKG_CONFIG_PATH, the include path and the library path all follow it.
+DISTRO_PC_DIR="/usr/lib/$(gcc -dumpmachine)/pkgconfig"
+if PKG_CONFIG_PATH="$DISTRO_PC_DIR" PKG_CONFIG_LIBDIR="$DISTRO_PC_DIR" pkg-config --exists 'glfw3 >= 3.4'; then
+    GLFW_PC_PATH="$DISTRO_PC_DIR"
+elif pkg-config --exists 'glfw3 >= 3.4'; then
+    GLFW_PC_PATH="$(pkg-config --variable=pcfiledir glfw3)"
+else
+    if DISTRO_GLFW="$(PKG_CONFIG_PATH="$DISTRO_PC_DIR" PKG_CONFIG_LIBDIR="$DISTRO_PC_DIR" pkg-config --modversion glfw3 2>/dev/null)"; then
+        DISTRO_SAYS="${DISTRO_PC_DIR} has GLFW ${DISTRO_GLFW}, older than 3.4"
+    else
+        DISTRO_SAYS="${DISTRO_PC_DIR} has no glfw3"
+    fi
+    die "glfw3 >= 3.4 not found. ${DISTRO_SAYS}; the pkg-config path (${PKG_CONFIG_PATH:-default}) has no glfw3 >= 3.4. Install libglfw3-dev 3.4, or a GLFW 3.4 of its own on the pkg-config path."
 fi
+# First on the path, so glfw3 resolves there and its own requirements still resolve
+# from the system directories.
+export PKG_CONFIG_PATH="${GLFW_PC_PATH}${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+GLFW_VERSION="$(pkg-config --modversion glfw3)"
+GLFW_INCLUDEDIR="$(pkg-config --variable=includedir glfw3)"
+GLFW_LIBDIR="$(pkg-config --variable=libdir glfw3)"
 
 PHP_BIN_REAL="$(php -r 'echo PHP_BINARY;' 2>/dev/null)"
 PHP_BIN_DIR="$(dirname "$PHP_BIN_REAL")"
@@ -139,6 +159,7 @@ ok "PHP binary:    ${PHP_BIN_REAL}"
 ok "php-config:    ${RESOLVED_PHP_CONFIG}"
 ok "phpize:        ${RESOLVED_PHPIZE}"
 ok "Extension dir: ${PHP_EXT_DIR}"
+ok "GLFW:          ${GLFW_VERSION} (${GLFW_PC_PATH}/glfw3.pc)"
 echo ""
 
 # ── Compile ───────────────────────────────────────────────────────────────────
@@ -160,12 +181,9 @@ if ! "$PHP_BIN_REAL" build/gen_stub.php stubs >>"$LOG_FILE" 2>&1; then
     show_failure_logs
     die "gen_stub.php failed. See ${LOG_FILE}."
 fi
-# The distro GLFW is the one built with Wayland and X11; a /usr/local build may have neither.
-# -I/usr/include is listed before the compiler's default /usr/local/include, so the
-# headers match the library pkg-config selected.
-export PKG_CONFIG_PATH="/usr/lib/$(gcc -dumpmachine)/pkgconfig"
-export CFLAGS="-I/usr/include${CFLAGS:+ $CFLAGS}"
-export LDFLAGS="-L$(pkg-config --variable=libdir glfw3)${LDFLAGS:+ $LDFLAGS}"
+# The chosen GLFW's include directory comes first, so the headers match its library.
+export CFLAGS="-I${GLFW_INCLUDEDIR}${CFLAGS:+ $CFLAGS}"
+export LDFLAGS="-L${GLFW_LIBDIR}${LDFLAGS:+ $LDFLAGS}"
 # GLFW_CONFIGURE="--enable-glfw-probes" makes a probe build (tests/Probes); never ship one.
 if ! ./configure --enable-glfw ${GLFW_CONFIGURE:-} "--with-php-config=${RESOLVED_PHP_CONFIG}" >>"$LOG_FILE" 2>&1; then
     show_failure_logs

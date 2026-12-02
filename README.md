@@ -9,7 +9,7 @@ Input is bound in part: the key, char, mouse button, cursor position, cursor ent
 
 ## Requirements
 
-- GLFW 3.4 or newer
+- GLFW 3.4 or newer. Debian trixie and Raspberry Pi OS ship it as `libglfw3-dev`; Ubuntu 24.04 ships GLFW 3.3.10 and needs a GLFW 3.4 of its own on the pkg-config path, which the Debian installer then builds against.
 - PHP 8.4, NTS or ZTS
 - macOS: `brew install glfw`
 - Debian trixie and Raspberry Pi OS: `apt install libglfw3-dev`

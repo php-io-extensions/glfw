@@ -27,6 +27,8 @@ To test a build without installing it: copy the PHP's conf.d to a scratch dir, d
 
 Copy: `tar --no-xattrs -czf - --exclude=.git --exclude=vendor . | fnk "mkdir -p ~/glfw && tar -xzf - -C ~/glfw"`. Install: `fnk 'cd ~/glfw && ./install-debian-trixie.sh'` (distro `libglfw3-dev` 3.4).[^debian]
 
+The installer chooses one GLFW before anything else and prints it: the distro's pkgconfig directory when it holds `glfw3 >= 3.4`, otherwise the `glfw3 >= 3.4` the caller's pkg-config finds, otherwise it stops and names both places. The preflight, `PKG_CONFIG_PATH`, the include path and the library path all come from that choice. Ubuntu 24.04 ships GLFW 3.3.10, so it needs a GLFW 3.4 of its own on the pkg-config path.
+
 Run with `WAYLAND_DISPLAY=wayland-0 DISPLAY=:0 XDG_RUNTIME_DIR=/run/user/1000`, and without ext-gtk loaded (see [platform facts](../architecture/platforms.md)).
 
 [^mac]: macOS installer
