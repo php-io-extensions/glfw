@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-03
+
+* **Fix: the Debian installer verifies glfw.** Its last step checked `function_exists("SDL_Init")`, taken from the SDL installer, so it exited 1 after installing `glfw.so` correctly; it checks `glfwInit`.
+
 ## 2026-11-08
 
 * **Tests: the Vulkan loader address comes from ext-vulkan.** `vulkanLoader()` in `tests/Pest.php` returns `vkGetInstanceProcAddr(null, 'vkGetInstanceProcAddr')` (ext-vulkan 26d839e), the address `glfwInitVulkanLoader()` takes; 0 without ext-vulkan, and `tests/VulkanTest.php` skips then. Not run: the suite opens windows (GUI, waits for Angel's go) and needs the rebuilt ext-vulkan installed.
