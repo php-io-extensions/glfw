@@ -1,5 +1,12 @@
 # Log
 
+## 2026-12-04
+
+* **The rest of the API**: 37 functions. `glfwInitAllocator`; the monitor and window user pointers; `glfwSetCharModsCallback`, `glfwSetDropCallback`; `glfwGetInputMode`, `glfwSetInputMode`, `glfwRawMouseMotionSupported`, `glfwGetKeyScancode`, `glfwSetCursorPos`, `glfwGetMouseButton`; cursors (`glfwCreateCursor`, `glfwCreateStandardCursor`, `glfwDestroyCursor`, `glfwSetCursor`); the 13 joystick and gamepad functions; the clipboard; the X11 PRIMARY selection on Linux; `glfwGetOSMesaColorBuffer`, `glfwGetOSMesaDepthBuffer` and `glfwGetOSMesaContext` on both platforms. Classes `GLFWcursor`, `GLFWgamepadstate`, `GLFWallocator`, and the 83 input, cursor, joystick, hat and gamepad constants of `glfw3.h`. `glfwTerminate` releases every cursor.
+* **Refusals**: `glfw-icon-pixels-length` now covers the cursor image too, through the single-image helper `glfw_image_from` shared with the icon list; its cursor probe runs on macOS under libgmalloc, since Zend's allocator keeps the 4 MB over-read in mapped memory. New site `glfw-joystick-id`: `glfwSetJoystickUserPointer` and `glfwGetJoystickUserPointer` check the ID only with `assert()`, then index the joystick array (SIGSEGV past `GLFW_JOYSTICK_LAST`). `OSMesaContext` maps to `int`.
+* **Not bound**: `glfwGetWin32Window`, `glfwGetWin32Adapter`, `glfwGetWin32Monitor`, `glfwGetWGLContext`. GLFW 3.4 builds them only for Windows; neither Homebrew's nor trixie's `libglfw3` exports them, and the extension ships for Linux and macOS.
+* Homebrew PHP 8.4 NTS and ZTS: built with `-Wall -Wextra`, no warnings; the Linux branches pass a syntax-only check. The new and changed tests pass on both (`AllocatorTest`, `CursorTest`, `InputCallbackTest`, `InputConstantsTest`, `InputPollingTest`, `JoystickTest`, `NativeTest`, `SurfaceTest`: 131 functions on macOS, 141 on Linux). NTS probe build: every probe passes, the two icon probes skipped on macOS. Not run: `MonitorTest` and the visible-window files (Angel's go), Linux, the Pi. 145 / 149.
+
 ## 2026-12-03
 
 * **Fix: the Debian installer verifies glfw.** Its last step checked `function_exists("SDL_Init")`, taken from the SDL installer, so it exited 1 after installing `glfw.so` correctly; it checks `glfwInit`.

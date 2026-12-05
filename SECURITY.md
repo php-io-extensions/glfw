@@ -30,9 +30,11 @@ guard against it.
 ext-glfw opens windows and talks to the display server on behalf of the PHP process. It reads no
 files and makes no network requests.
 
-- **Inputs.** Ints GLFW takes as C `int` are refused past 32 bits. A gamma ramp must hold three
-  lists of one length with values 0 to 65535. An icon's pixel string must be exactly
-  4 × width × height bytes, at most 4096 pixels a side, before GLFW reads it.
+- **Inputs.** Ints GLFW takes as C `int` are converted as C converts them. A gamma ramp must hold
+  three lists of ints of one length. An icon's or cursor's pixel string must hold at least
+  4 × width × height bytes, and a `$count` must not pass its list, before GLFW reads them. A joystick
+  ID for the user pointer calls must be `GLFW_JOYSTICK_1` to `GLFW_JOYSTICK_LAST`: GLFW indexes its
+  joystick array there unchecked.
 - **Addresses.** `fromPointer()`, Vulkan handles, `glfwInitVulkanLoader()` and the allocator
   argument of `glfwCreateWindowSurface()` take addresses as ints and trust them: an address
   from another extension is passed through as given. 0 is refused where GLFW requires a handle.

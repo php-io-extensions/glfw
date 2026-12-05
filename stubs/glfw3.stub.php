@@ -106,6 +106,12 @@ const GLFW_NO_WINDOW_CONTEXT = UNKNOWN;
 
 /**
  * @var int
+ * @cvalue GLFW_CURSOR_UNAVAILABLE
+ */
+const GLFW_CURSOR_UNAVAILABLE = UNKNOWN;
+
+/**
+ * @var int
  * @cvalue GLFW_FEATURE_UNAVAILABLE
  */
 const GLFW_FEATURE_UNAVAILABLE = UNKNOWN;
@@ -496,6 +502,60 @@ const GLFW_OPENGL_COMPAT_PROFILE = UNKNOWN;
 
 /**
  * @var int
+ * @cvalue GLFW_CURSOR
+ */
+const GLFW_CURSOR = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_STICKY_KEYS
+ */
+const GLFW_STICKY_KEYS = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_STICKY_MOUSE_BUTTONS
+ */
+const GLFW_STICKY_MOUSE_BUTTONS = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_LOCK_KEY_MODS
+ */
+const GLFW_LOCK_KEY_MODS = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_RAW_MOUSE_MOTION
+ */
+const GLFW_RAW_MOUSE_MOTION = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_CURSOR_NORMAL
+ */
+const GLFW_CURSOR_NORMAL = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_CURSOR_HIDDEN
+ */
+const GLFW_CURSOR_HIDDEN = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_CURSOR_DISABLED
+ */
+const GLFW_CURSOR_DISABLED = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_CURSOR_CAPTURED
+ */
+const GLFW_CURSOR_CAPTURED = UNKNOWN;
+
+/**
+ * @var int
  * @cvalue GLFW_ANY_RELEASE_BEHAVIOR
  */
 const GLFW_ANY_RELEASE_BEHAVIOR = UNKNOWN;
@@ -592,6 +652,84 @@ const GLFW_ANY_POSITION = UNKNOWN;
 
 /**
  * @var int
+ * @cvalue GLFW_ARROW_CURSOR
+ */
+const GLFW_ARROW_CURSOR = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_IBEAM_CURSOR
+ */
+const GLFW_IBEAM_CURSOR = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_CROSSHAIR_CURSOR
+ */
+const GLFW_CROSSHAIR_CURSOR = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_POINTING_HAND_CURSOR
+ */
+const GLFW_POINTING_HAND_CURSOR = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_RESIZE_EW_CURSOR
+ */
+const GLFW_RESIZE_EW_CURSOR = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_RESIZE_NS_CURSOR
+ */
+const GLFW_RESIZE_NS_CURSOR = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_RESIZE_NWSE_CURSOR
+ */
+const GLFW_RESIZE_NWSE_CURSOR = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_RESIZE_NESW_CURSOR
+ */
+const GLFW_RESIZE_NESW_CURSOR = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_RESIZE_ALL_CURSOR
+ */
+const GLFW_RESIZE_ALL_CURSOR = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_NOT_ALLOWED_CURSOR
+ */
+const GLFW_NOT_ALLOWED_CURSOR = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_HRESIZE_CURSOR
+ */
+const GLFW_HRESIZE_CURSOR = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_VRESIZE_CURSOR
+ */
+const GLFW_VRESIZE_CURSOR = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_HAND_CURSOR
+ */
+const GLFW_HAND_CURSOR = UNKNOWN;
+
+/**
+ * @var int
  * @cvalue GLFW_ANGLE_PLATFORM_TYPE
  */
 const GLFW_ANGLE_PLATFORM_TYPE = UNKNOWN;
@@ -676,6 +814,12 @@ const GLFW_DISCONNECTED = UNKNOWN;
 
 /**
  * @var int
+ * @cvalue GLFW_JOYSTICK_HAT_BUTTONS
+ */
+const GLFW_JOYSTICK_HAT_BUTTONS = UNKNOWN;
+
+/**
+ * @var int
  * @cvalue GLFW_RELEASE
  */
 const GLFW_RELEASE = UNKNOWN;
@@ -691,6 +835,60 @@ const GLFW_PRESS = UNKNOWN;
  * @cvalue GLFW_REPEAT
  */
 const GLFW_REPEAT = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_HAT_CENTERED
+ */
+const GLFW_HAT_CENTERED = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_HAT_UP
+ */
+const GLFW_HAT_UP = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_HAT_RIGHT
+ */
+const GLFW_HAT_RIGHT = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_HAT_DOWN
+ */
+const GLFW_HAT_DOWN = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_HAT_LEFT
+ */
+const GLFW_HAT_LEFT = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_HAT_RIGHT_UP
+ */
+const GLFW_HAT_RIGHT_UP = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_HAT_RIGHT_DOWN
+ */
+const GLFW_HAT_RIGHT_DOWN = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_HAT_LEFT_UP
+ */
+const GLFW_HAT_LEFT_UP = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_HAT_LEFT_DOWN
+ */
+const GLFW_HAT_LEFT_DOWN = UNKNOWN;
 
 /**
  * @var int
@@ -1450,6 +1648,18 @@ const GLFW_MOD_SUPER = UNKNOWN;
 
 /**
  * @var int
+ * @cvalue GLFW_MOD_CAPS_LOCK
+ */
+const GLFW_MOD_CAPS_LOCK = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_MOD_NUM_LOCK
+ */
+const GLFW_MOD_NUM_LOCK = UNKNOWN;
+
+/**
+ * @var int
  * @cvalue GLFW_MOUSE_BUTTON_1
  */
 const GLFW_MOUSE_BUTTON_1 = UNKNOWN;
@@ -1496,6 +1706,294 @@ const GLFW_MOUSE_BUTTON_7 = UNKNOWN;
  */
 const GLFW_MOUSE_BUTTON_8 = UNKNOWN;
 
+/**
+ * @var int
+ * @cvalue GLFW_MOUSE_BUTTON_LAST
+ */
+const GLFW_MOUSE_BUTTON_LAST = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_MOUSE_BUTTON_LEFT
+ */
+const GLFW_MOUSE_BUTTON_LEFT = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_MOUSE_BUTTON_RIGHT
+ */
+const GLFW_MOUSE_BUTTON_RIGHT = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_MOUSE_BUTTON_MIDDLE
+ */
+const GLFW_MOUSE_BUTTON_MIDDLE = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_1
+ */
+const GLFW_JOYSTICK_1 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_2
+ */
+const GLFW_JOYSTICK_2 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_3
+ */
+const GLFW_JOYSTICK_3 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_4
+ */
+const GLFW_JOYSTICK_4 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_5
+ */
+const GLFW_JOYSTICK_5 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_6
+ */
+const GLFW_JOYSTICK_6 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_7
+ */
+const GLFW_JOYSTICK_7 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_8
+ */
+const GLFW_JOYSTICK_8 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_9
+ */
+const GLFW_JOYSTICK_9 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_10
+ */
+const GLFW_JOYSTICK_10 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_11
+ */
+const GLFW_JOYSTICK_11 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_12
+ */
+const GLFW_JOYSTICK_12 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_13
+ */
+const GLFW_JOYSTICK_13 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_14
+ */
+const GLFW_JOYSTICK_14 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_15
+ */
+const GLFW_JOYSTICK_15 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_16
+ */
+const GLFW_JOYSTICK_16 = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_JOYSTICK_LAST
+ */
+const GLFW_JOYSTICK_LAST = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_A
+ */
+const GLFW_GAMEPAD_BUTTON_A = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_B
+ */
+const GLFW_GAMEPAD_BUTTON_B = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_X
+ */
+const GLFW_GAMEPAD_BUTTON_X = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_Y
+ */
+const GLFW_GAMEPAD_BUTTON_Y = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_LEFT_BUMPER
+ */
+const GLFW_GAMEPAD_BUTTON_LEFT_BUMPER = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER
+ */
+const GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_BACK
+ */
+const GLFW_GAMEPAD_BUTTON_BACK = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_START
+ */
+const GLFW_GAMEPAD_BUTTON_START = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_GUIDE
+ */
+const GLFW_GAMEPAD_BUTTON_GUIDE = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_LEFT_THUMB
+ */
+const GLFW_GAMEPAD_BUTTON_LEFT_THUMB = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_RIGHT_THUMB
+ */
+const GLFW_GAMEPAD_BUTTON_RIGHT_THUMB = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_DPAD_UP
+ */
+const GLFW_GAMEPAD_BUTTON_DPAD_UP = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_DPAD_RIGHT
+ */
+const GLFW_GAMEPAD_BUTTON_DPAD_RIGHT = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_DPAD_DOWN
+ */
+const GLFW_GAMEPAD_BUTTON_DPAD_DOWN = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_DPAD_LEFT
+ */
+const GLFW_GAMEPAD_BUTTON_DPAD_LEFT = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_LAST
+ */
+const GLFW_GAMEPAD_BUTTON_LAST = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_CROSS
+ */
+const GLFW_GAMEPAD_BUTTON_CROSS = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_CIRCLE
+ */
+const GLFW_GAMEPAD_BUTTON_CIRCLE = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_SQUARE
+ */
+const GLFW_GAMEPAD_BUTTON_SQUARE = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_BUTTON_TRIANGLE
+ */
+const GLFW_GAMEPAD_BUTTON_TRIANGLE = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_AXIS_LEFT_X
+ */
+const GLFW_GAMEPAD_AXIS_LEFT_X = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_AXIS_LEFT_Y
+ */
+const GLFW_GAMEPAD_AXIS_LEFT_Y = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_AXIS_RIGHT_X
+ */
+const GLFW_GAMEPAD_AXIS_RIGHT_X = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_AXIS_RIGHT_Y
+ */
+const GLFW_GAMEPAD_AXIS_RIGHT_Y = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_AXIS_LEFT_TRIGGER
+ */
+const GLFW_GAMEPAD_AXIS_LEFT_TRIGGER = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER
+ */
+const GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue GLFW_GAMEPAD_AXIS_LAST
+ */
+const GLFW_GAMEPAD_AXIS_LAST = UNKNOWN;
+
 /** A window, and its OpenGL or OpenGL ES context when it has one. Made by glfwCreateWindow(). */
 final class GLFWwindow
 {
@@ -1517,6 +2015,18 @@ final class GLFWmonitor
     public function pointer(): int {}
 
     /** The monitor at a GLFWmonitor* address; null for 0. */
+    public static function fromPointer(int $pointer): ?static {}
+}
+
+/** A cursor shape. Made by glfwCreateCursor() or glfwCreateStandardCursor(). */
+final class GLFWcursor
+{
+    private function __construct() {}
+
+    /** The GLFWcursor* address; 0 once the cursor is destroyed. */
+    public function pointer(): int {}
+
+    /** The cursor at a GLFWcursor* address; null for 0. */
     public static function fromPointer(int $pointer): ?static {}
 }
 
@@ -1563,6 +2073,32 @@ final class GLFWimage
     public function __construct(int $width = 0, int $height = 0, string $pixels = "") {}
 }
 
+/** GLFWgamepadstate: the 15 buttons (GLFW_PRESS or GLFW_RELEASE) and 6 axes (-1.0 to 1.0) of a gamepad. */
+final class GLFWgamepadstate
+{
+    /** @var list<int> */
+    public array $buttons = [];
+
+    /** @var list<float> */
+    public array $axes = [];
+}
+
+/** GLFWallocator: the addresses of three C allocation functions and of their user data. */
+final class GLFWallocator
+{
+    /** A GLFWallocatefun address. */
+    public int $allocate = 0;
+
+    /** A GLFWreallocatefun address. */
+    public int $reallocate = 0;
+
+    /** A GLFWdeallocatefun address. */
+    public int $deallocate = 0;
+
+    /** The address GLFW passes to each function as its user argument. */
+    public int $user = 0;
+}
+
 /* Initialization, version and error */
 
 /** GLFW_TRUE or GLFW_FALSE. */
@@ -1571,6 +2107,9 @@ function glfwInit(): int {}
 function glfwTerminate(): void {}
 
 function glfwInitHint(int $hint, int $value): void {}
+
+/** The allocator the next glfwInit() uses, copied by GLFW; null restores the default. */
+function glfwInitAllocator(?GLFWallocator $allocator): void {}
 
 function glfwGetVersion(?int &$major, ?int &$minor, ?int &$rev): void {}
 
@@ -1607,6 +2146,12 @@ function glfwGetMonitorPhysicalSize(GLFWmonitor $monitor, ?int &$widthMM, ?int &
 function glfwGetMonitorContentScale(GLFWmonitor $monitor, ?float &$xscale, ?float &$yscale): void {}
 
 function glfwGetMonitorName(GLFWmonitor $monitor): ?string {}
+
+/** Stores an address with the monitor; GLFW never reads it. */
+function glfwSetMonitorUserPointer(GLFWmonitor $monitor, int $pointer): void {}
+
+/** The address glfwSetMonitorUserPointer() stored, 0 when none. */
+function glfwGetMonitorUserPointer(GLFWmonitor $monitor): int {}
 
 /**
  * @param callable|null $callback called as $callback(GLFWmonitor $monitor, int $event) with GLFW_CONNECTED or GLFW_DISCONNECTED
@@ -1706,6 +2251,12 @@ function glfwGetWindowAttrib(GLFWwindow $window, int $attrib): int {}
 
 function glfwSetWindowAttrib(GLFWwindow $window, int $attrib, int $value): void {}
 
+/** Stores an address with the window; GLFW never reads it. */
+function glfwSetWindowUserPointer(GLFWwindow $window, int $pointer): void {}
+
+/** The address glfwSetWindowUserPointer() stored, 0 when none. */
+function glfwGetWindowUserPointer(GLFWwindow $window): int {}
+
 /* Each glfwSet*Callback returns the callback it replaces, null when there was none. */
 
 /** @param callable|null $callback called as $callback(GLFWwindow $window, int $xpos, int $ypos) */
@@ -1741,6 +2292,9 @@ function glfwSetKeyCallback(GLFWwindow $window, ?callable $callback): ?callable 
 /** @param callable|null $callback called as $callback(GLFWwindow $window, int $codepoint), a Unicode code point */
 function glfwSetCharCallback(GLFWwindow $window, ?callable $callback): ?callable {}
 
+/** @param callable|null $callback called as $callback(GLFWwindow $window, int $codepoint, int $mods), a Unicode code point and the modifier bits */
+function glfwSetCharModsCallback(GLFWwindow $window, ?callable $callback): ?callable {}
+
 /** @param callable|null $callback called as $callback(GLFWwindow $window, int $button, int $action, int $mods) with GLFW_PRESS or GLFW_RELEASE */
 function glfwSetMouseButtonCallback(GLFWwindow $window, ?callable $callback): ?callable {}
 
@@ -1753,13 +2307,96 @@ function glfwSetCursorEnterCallback(GLFWwindow $window, ?callable $callback): ?c
 /** @param callable|null $callback called as $callback(GLFWwindow $window, float $xoffset, float $yoffset) */
 function glfwSetScrollCallback(GLFWwindow $window, ?callable $callback): ?callable {}
 
+/** @param callable|null $callback called as $callback(GLFWwindow $window, array $paths), the UTF-8 paths dropped on the window as a list of strings */
+function glfwSetDropCallback(GLFWwindow $window, ?callable $callback): ?callable {}
+
+/** The value of GLFW_CURSOR, GLFW_STICKY_KEYS, GLFW_STICKY_MOUSE_BUTTONS, GLFW_LOCK_KEY_MODS or GLFW_RAW_MOUSE_MOTION. */
+function glfwGetInputMode(GLFWwindow $window, int $mode): int {}
+
+function glfwSetInputMode(GLFWwindow $window, int $mode, int $value): void {}
+
+/** GLFW_TRUE or GLFW_FALSE. */
+function glfwRawMouseMotionSupported(): int {}
+
 /** The layout's name for a printable key, null for a key with none. */
 function glfwGetKeyName(int $key, int $scancode): ?string {}
 
+/** The platform scancode of a key, -1 when it has none. */
+function glfwGetKeyScancode(int $key): int {}
+
 function glfwGetCursorPos(GLFWwindow $window, ?float &$xpos, ?float &$ypos): void {}
+
+/** Moves the cursor within the window's content area; GLFW does so only while the window has focus. */
+function glfwSetCursorPos(GLFWwindow $window, float $xpos, float $ypos): void {}
 
 /** GLFW_PRESS or GLFW_RELEASE: the last state reported for the key to the window (GLFW_REPEAT is only ever a key callback's). */
 function glfwGetKey(GLFWwindow $window, int $key): int {}
+
+/** GLFW_PRESS or GLFW_RELEASE: the last state reported for the mouse button to the window. */
+function glfwGetMouseButton(GLFWwindow $window, int $button): int {}
+
+/* Cursors */
+
+/** A cursor of the image, its hot spot at ($xhot, $yhot) from the image's top left; null on failure. */
+function glfwCreateCursor(GLFWimage $image, int $xhot, int $yhot): ?GLFWcursor {}
+
+/** A cursor of one of the GLFW_*_CURSOR shapes; null when the platform has none for the shape (GLFW_CURSOR_UNAVAILABLE). */
+function glfwCreateStandardCursor(int $shape): ?GLFWcursor {}
+
+/** Windows using the cursor go back to the default arrow. GLFW destroys nothing for null: a destroyed cursor passes through. */
+function glfwDestroyCursor(GLFWcursor $cursor): void {}
+
+/** The cursor shown over the window's content area; null shows the default arrow. */
+function glfwSetCursor(GLFWwindow $window, ?GLFWcursor $cursor): void {}
+
+/* Joysticks and gamepads: a joystick is its ID, GLFW_JOYSTICK_1 to GLFW_JOYSTICK_LAST */
+
+/** GLFW_TRUE or GLFW_FALSE. */
+function glfwJoystickPresent(int $jid): int {}
+
+/** @return list<float>|null each axis from -1.0 to 1.0; null when the joystick is not present */
+function glfwGetJoystickAxes(int $jid): ?array {}
+
+/** @return list<int>|null each button GLFW_PRESS or GLFW_RELEASE; null when the joystick is not present */
+function glfwGetJoystickButtons(int $jid): ?array {}
+
+/** @return list<int>|null each hat a GLFW_HAT_* bit mask; null when the joystick is not present */
+function glfwGetJoystickHats(int $jid): ?array {}
+
+function glfwGetJoystickName(int $jid): ?string {}
+
+/** The SDL-compatible GUID of the joystick as 32 hex digits; null when it is not present. */
+function glfwGetJoystickGUID(int $jid): ?string {}
+
+/** Stores an address with a present joystick; GLFW never reads it. */
+function glfwSetJoystickUserPointer(int $jid, int $pointer): void {}
+
+/** The address glfwSetJoystickUserPointer() stored, 0 when none or when the joystick is not present. */
+function glfwGetJoystickUserPointer(int $jid): int {}
+
+/** GLFW_TRUE or GLFW_FALSE: whether a gamepad mapping covers the joystick. */
+function glfwJoystickIsGamepad(int $jid): int {}
+
+/**
+ * @param callable|null $callback called as $callback(int $jid, int $event) with GLFW_CONNECTED or GLFW_DISCONNECTED
+ * @return callable|null the callback this one replaces
+ */
+function glfwSetJoystickCallback(?callable $callback): ?callable {}
+
+/** Adds or replaces gamepad mappings in the SDL_GameControllerDB format; GLFW_TRUE or GLFW_FALSE. */
+function glfwUpdateGamepadMappings(string $string): int {}
+
+function glfwGetGamepadName(int $jid): ?string {}
+
+/** GLFW_TRUE or GLFW_FALSE. GLFW clears $state first, then fills it when the joystick is a gamepad. */
+function glfwGetGamepadState(int $jid, ?GLFWgamepadstate &$state): int {}
+
+/* Clipboard: GLFW 3.4 ignores the window, which may be null */
+
+function glfwSetClipboardString(?GLFWwindow $window, string $string): void {}
+
+/** The clipboard as UTF-8, null when it holds no text. */
+function glfwGetClipboardString(?GLFWwindow $window): ?string {}
 
 /* Events and time */
 

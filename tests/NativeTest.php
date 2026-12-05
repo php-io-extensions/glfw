@@ -51,6 +51,39 @@ it('hands over the X11 or Wayland handles of the platform it runs', function ():
     glfwDestroyWindow($window);
 });
 
+it('answers GLFW_NO_WINDOW_CONTEXT for the OSMesa buffers and context of a window without one, writing no out-parameter', function (): void {
+    $window = hiddenWindow();
+    $width = $height = $format = $buffer = 'untouched';
+    glfwGetError();
+
+    expect(glfwGetOSMesaColorBuffer($window, $width, $height, $format, $buffer))->toBe(GLFW_FALSE)
+        ->and(glfwGetError())->toBe(GLFW_NO_WINDOW_CONTEXT)
+        ->and([$width, $height, $format, $buffer])->toBe(['untouched', 'untouched', 'untouched', 'untouched'])
+        ->and(glfwGetOSMesaDepthBuffer($window, $width, $height, $format, $buffer))->toBe(GLFW_FALSE)
+        ->and(glfwGetError())->toBe(GLFW_NO_WINDOW_CONTEXT)
+        ->and(glfwGetOSMesaContext($window))->toBe(0)
+        ->and(glfwGetError())->toBe(GLFW_NO_WINDOW_CONTEXT);
+
+    glfwDestroyWindow($window);
+});
+
+it('writes and reads the X11 PRIMARY selection, or answers GLFW_PLATFORM_UNAVAILABLE off X11', function (): void {
+    if (PHP_OS_FAMILY !== 'Linux') {
+        $this->markTestSkipped('Linux only');
+    }
+    glfwGetError();
+
+    glfwSetX11SelectionString('ext-glfw selection');
+    if (glfwGetPlatform() === GLFW_PLATFORM_X11) {
+        expect(glfwGetError())->toBe(GLFW_NO_ERROR)
+            ->and(glfwGetX11SelectionString())->toBe('ext-glfw selection');
+    } else {
+        expect(glfwGetError())->toBe(GLFW_PLATFORM_UNAVAILABLE)
+            ->and(glfwGetX11SelectionString())->toBeNull()
+            ->and(glfwGetError())->toBe(GLFW_PLATFORM_UNAVAILABLE);
+    }
+});
+
 it('hands over the EGL or GLX context a GL window got', function (): void {
     if (PHP_OS_FAMILY !== 'Linux') {
         $this->markTestSkipped('Linux only');

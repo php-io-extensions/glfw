@@ -3,9 +3,12 @@
 
 zend_class_entry *glfw_ce_GLFWwindow;
 zend_class_entry *glfw_ce_GLFWmonitor;
+zend_class_entry *glfw_ce_GLFWcursor;
 zend_class_entry *glfw_ce_GLFWvidmode;
 zend_class_entry *glfw_ce_GLFWgammaramp;
 zend_class_entry *glfw_ce_GLFWimage;
+zend_class_entry *glfw_ce_GLFWgamepadstate;
+zend_class_entry *glfw_ce_GLFWallocator;
 
 void glfw_register_glfw3(int module_number)
 {
@@ -16,13 +19,24 @@ void glfw_register_glfw3(int module_number)
 	glfw_handle_setup(glfw_ce_GLFWwindow);
 	glfw_ce_GLFWmonitor = register_class_GLFWmonitor();
 	glfw_handle_setup(glfw_ce_GLFWmonitor);
+	glfw_ce_GLFWcursor = register_class_GLFWcursor();
+	glfw_handle_setup(glfw_ce_GLFWcursor);
 	glfw_ce_GLFWvidmode = register_class_GLFWvidmode();
 	glfw_ce_GLFWgammaramp = register_class_GLFWgammaramp();
 	glfw_ce_GLFWimage = register_class_GLFWimage();
+	glfw_ce_GLFWgamepadstate = register_class_GLFWgamepadstate();
+	glfw_ce_GLFWallocator = register_class_GLFWallocator();
 }
 
 GLFW_POINTER_METHODS(GLFWwindow)
 GLFW_POINTER_METHODS(GLFWmonitor)
+GLFW_ADDRESS_METHODS(GLFWcursor)
+
+/* Every GLFW function that takes a cursor takes NULL, so a cursor object with no pointer is a released one. */
+ZEND_METHOD(GLFWcursor, __construct)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+}
 
 /* Writes ints and floats into by-reference parameters. False when an assignment threw. */
 static bool glfw_assign_longs(zval **refs, const int *values, int count)
@@ -141,7 +155,7 @@ ZEND_FUNCTION(glfwInit)
 	RETURN_LONG(glfwInit());
 }
 
-/* glfwTerminate destroys every window and forgets every monitor: their PHP objects say so after. */
+/* glfwTerminate destroys every window and cursor and forgets every monitor: their PHP objects say so after. */
 ZEND_FUNCTION(glfwTerminate)
 {
 	ZEND_PARSE_PARAMETERS_NONE();
@@ -150,6 +164,7 @@ ZEND_FUNCTION(glfwTerminate)
 	glfwTerminate();
 	glfw_release_all(glfw_ce_GLFWwindow);
 	glfw_release_all(glfw_ce_GLFWmonitor);
+	glfw_release_all(glfw_ce_GLFWcursor);
 }
 
 ZEND_FUNCTION(glfwInitHint)
@@ -164,6 +179,29 @@ ZEND_FUNCTION(glfwInitHint)
 	GLFW_INT_ARG(native_value, value, 2)
 
 	glfwInitHint(native_hint, native_value);
+}
+
+/* GLFW copies the struct before returning, so it lives on the stack. */
+ZEND_FUNCTION(glfwInitAllocator)
+{
+	zend_object *allocator_obj = NULL;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJ_OF_CLASS_OR_NULL(allocator_obj, glfw_ce_GLFWallocator)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (allocator_obj == NULL) {
+		glfwInitAllocator(NULL);
+		return;
+	}
+
+	GLFWallocator allocator = {
+		.allocate = (GLFWallocatefun) (uintptr_t) Z_LVAL_P(glfw_prop(allocator_obj, "allocate")),
+		.reallocate = (GLFWreallocatefun) (uintptr_t) Z_LVAL_P(glfw_prop(allocator_obj, "reallocate")),
+		.deallocate = (GLFWdeallocatefun) (uintptr_t) Z_LVAL_P(glfw_prop(allocator_obj, "deallocate")),
+		.user = (void *) (uintptr_t) Z_LVAL_P(glfw_prop(allocator_obj, "user")),
+	};
+	glfwInitAllocator(&allocator);
 }
 
 ZEND_FUNCTION(glfwGetVersion)
@@ -346,6 +384,26 @@ ZEND_FUNCTION(glfwGetMonitorName)
 		RETURN_NULL();
 	}
 	RETURN_STRING(name);
+}
+
+ZEND_FUNCTION(glfwSetMonitorUserPointer)
+{
+	zend_object *monitor_obj;
+	zend_long pointer;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJ_OF_CLASS(monitor_obj, glfw_ce_GLFWmonitor)
+		Z_PARAM_LONG(pointer)
+	ZEND_PARSE_PARAMETERS_END();
+	GLFW_MONITOR_ARG(monitor, monitor_obj, 1)
+
+	glfwSetMonitorUserPointer(monitor, (void *) (uintptr_t) pointer);
+}
+
+ZEND_FUNCTION(glfwGetMonitorUserPointer)
+{
+	GLFW_PARSE_MONITOR
+	RETURN_LONG((zend_long) (uintptr_t) glfwGetMonitorUserPointer(monitor));
 }
 
 /* Called for a monitor GLFW connected or disconnected; a disconnected monitor's PHP object goes stale after the call. */
@@ -620,6 +678,26 @@ ZEND_FUNCTION(glfwSetWindowTitle)
 	glfwSetWindowTitle(window, ZSTR_VAL(title));
 }
 
+/*
+ * The C GLFWimage of a PHP one; the pixels stay the string's. GLFW refuses a side of 0 or less, and
+ * reads 4 x width x height bytes of pixels from any other image, the window icon's and the cursor's
+ * alike: false (and a ValueError) when the string is shorter.
+ */
+static bool glfw_image_from(zend_object *obj, uint32_t arg_num, GLFWimage *image)
+{
+	zval *pixels = glfw_prop(obj, "pixels");
+
+	image->width = (int) Z_LVAL_P(glfw_prop(obj, "width"));
+	image->height = (int) Z_LVAL_P(glfw_prop(obj, "height"));
+	size_t needed = image->width > 0 && image->height > 0 ? (size_t) image->width * (size_t) image->height * 4 : 0;
+	if (!GLFW_PROBE_OFF("glfw-icon-pixels-length") && Z_STRLEN_P(pixels) < needed) {
+		zend_argument_value_error(arg_num, "must hold pixels of at least 4 x width x height bytes"); /* binding:glfw-icon-pixels-length */
+		return false;
+	}
+	image->pixels = (unsigned char *) Z_STRVAL_P(pixels);
+	return true;
+}
+
 /* The C GLFWimage array of a list of GLFWimage, emalloc'd (NULL for an empty list); the pixels stay the strings'. */
 static GLFWimage *glfw_images_from(HashTable *list, uint32_t arg_num)
 {
@@ -634,18 +712,10 @@ static GLFWimage *glfw_images_from(HashTable *list, uint32_t arg_num)
 			zend_argument_type_error(arg_num, "must be a list of GLFWimage");
 			return NULL;
 		}
-		zval *w = glfw_prop(Z_OBJ_P(entry), "width");
-		zval *h = glfw_prop(Z_OBJ_P(entry), "height");
-		zval *pixels = glfw_prop(Z_OBJ_P(entry), "pixels");
-		/* GLFW reads 4 x width x height bytes of pixels. */
-		if (!GLFW_PROBE_OFF("glfw-icon-pixels-length") && (zend_long) Z_STRLEN_P(pixels) < Z_LVAL_P(w) * Z_LVAL_P(h) * 4) {
+		if (!glfw_image_from(Z_OBJ_P(entry), arg_num, &images[i])) {
 			efree(images);
-			zend_argument_value_error(arg_num, "must hold images whose pixels are at least 4 x width x height bytes"); /* binding:glfw-icon-pixels-length */
 			return NULL;
 		}
-		images[i].width = (int) Z_LVAL_P(w);
-		images[i].height = (int) Z_LVAL_P(h);
-		images[i].pixels = (unsigned char *) Z_STRVAL_P(pixels);
 		i++;
 	} ZEND_HASH_FOREACH_END();
 
@@ -873,6 +943,27 @@ ZEND_FUNCTION(glfwSetWindowAttrib)
 	glfwSetWindowAttrib(window, native_attrib, native_value);
 }
 
+/* The extension keeps its own per-window state in GLFW_G(window_callbacks): the user pointer is the caller's. */
+ZEND_FUNCTION(glfwSetWindowUserPointer)
+{
+	zend_object *window_obj;
+	zend_long pointer;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJ_OF_CLASS(window_obj, glfw_ce_GLFWwindow)
+		Z_PARAM_LONG(pointer)
+	ZEND_PARSE_PARAMETERS_END();
+	GLFW_WINDOW_ARG(window, window_obj, 1)
+
+	glfwSetWindowUserPointer(window, (void *) (uintptr_t) pointer);
+}
+
+ZEND_FUNCTION(glfwGetWindowUserPointer)
+{
+	GLFW_PARSE_WINDOW
+	RETURN_LONG((zend_long) (uintptr_t) glfwGetWindowUserPointer(window));
+}
+
 /* ---- Window callbacks ----------------------------------------------------- */
 
 /* The callable stored for window and slot, or NULL. */
@@ -907,10 +998,24 @@ static void glfw_scale_trampoline(GLFWwindow *w, float x, float y) { zval a[3]; 
 
 static void glfw_key_trampoline(GLFWwindow *w, int key, int scancode, int action, int mods) { zval a[5]; ZVAL_LONG(&a[1], key); ZVAL_LONG(&a[2], scancode); ZVAL_LONG(&a[3], action); ZVAL_LONG(&a[4], mods); glfw_window_dispatch(w, GLFW_CB_KEY, 5, a); }
 static void glfw_char_trampoline(GLFWwindow *w, unsigned int codepoint) { zval a[2]; ZVAL_LONG(&a[1], codepoint); glfw_window_dispatch(w, GLFW_CB_CHAR, 2, a); }
+static void glfw_char_mods_trampoline(GLFWwindow *w, unsigned int codepoint, int mods) { zval a[3]; ZVAL_LONG(&a[1], codepoint); ZVAL_LONG(&a[2], mods); glfw_window_dispatch(w, GLFW_CB_CHAR_MODS, 3, a); }
 static void glfw_mouse_button_trampoline(GLFWwindow *w, int button, int action, int mods) { zval a[4]; ZVAL_LONG(&a[1], button); ZVAL_LONG(&a[2], action); ZVAL_LONG(&a[3], mods); glfw_window_dispatch(w, GLFW_CB_MOUSE_BUTTON, 4, a); }
 static void glfw_cursor_pos_trampoline(GLFWwindow *w, double x, double y) { zval a[3]; ZVAL_DOUBLE(&a[1], x); ZVAL_DOUBLE(&a[2], y); glfw_window_dispatch(w, GLFW_CB_CURSOR_POS, 3, a); }
 static void glfw_cursor_enter_trampoline(GLFWwindow *w, int entered) { zval a[2]; ZVAL_LONG(&a[1], entered); glfw_window_dispatch(w, GLFW_CB_CURSOR_ENTER, 2, a); }
 static void glfw_scroll_trampoline(GLFWwindow *w, double x, double y) { zval a[3]; ZVAL_DOUBLE(&a[1], x); ZVAL_DOUBLE(&a[2], y); glfw_window_dispatch(w, GLFW_CB_SCROLL, 3, a); }
+
+/* The paths GLFW hands over with their count are one PHP list, as every counted list GLFW gives is. */
+static void glfw_drop_trampoline(GLFWwindow *w, int count, const char *paths[])
+{
+	zval a[2];
+
+	array_init_size(&a[1], (uint32_t) (count > 0 ? count : 0));
+	for (int i = 0; i < count; i++) {
+		add_next_index_string(&a[1], paths[i]);
+	}
+	glfw_window_dispatch(w, GLFW_CB_DROP, 2, a);
+	zval_ptr_dtor(&a[1]);
+}
 
 /* Stores or clears slot's callable, points GLFW at the trampoline or at nothing, and returns the previous callable. */
 #define GLFW_WINDOW_CALLBACK(fn, slot, trampoline) \
@@ -945,10 +1050,12 @@ GLFW_WINDOW_CALLBACK(glfwSetFramebufferSizeCallback, GLFW_CB_FRAMEBUFFER_SIZE, g
 GLFW_WINDOW_CALLBACK(glfwSetWindowContentScaleCallback, GLFW_CB_CONTENT_SCALE, glfw_scale_trampoline)
 GLFW_WINDOW_CALLBACK(glfwSetKeyCallback, GLFW_CB_KEY, glfw_key_trampoline)
 GLFW_WINDOW_CALLBACK(glfwSetCharCallback, GLFW_CB_CHAR, glfw_char_trampoline)
+GLFW_WINDOW_CALLBACK(glfwSetCharModsCallback, GLFW_CB_CHAR_MODS, glfw_char_mods_trampoline)
 GLFW_WINDOW_CALLBACK(glfwSetMouseButtonCallback, GLFW_CB_MOUSE_BUTTON, glfw_mouse_button_trampoline)
 GLFW_WINDOW_CALLBACK(glfwSetCursorPosCallback, GLFW_CB_CURSOR_POS, glfw_cursor_pos_trampoline)
 GLFW_WINDOW_CALLBACK(glfwSetCursorEnterCallback, GLFW_CB_CURSOR_ENTER, glfw_cursor_enter_trampoline)
 GLFW_WINDOW_CALLBACK(glfwSetScrollCallback, GLFW_CB_SCROLL, glfw_scroll_trampoline)
+GLFW_WINDOW_CALLBACK(glfwSetDropCallback, GLFW_CB_DROP, glfw_drop_trampoline)
 
 ZEND_FUNCTION(glfwGetKeyName)
 {
@@ -1002,6 +1109,389 @@ ZEND_FUNCTION(glfwGetCursorPos)
 		return;
 	}
 	ZEND_TRY_ASSIGN_REF_DOUBLE(refs[1], values[1]);
+}
+
+ZEND_FUNCTION(glfwSetCursorPos)
+{
+	zend_object *window_obj;
+	double xpos, ypos;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJ_OF_CLASS(window_obj, glfw_ce_GLFWwindow)
+		Z_PARAM_DOUBLE(xpos)
+		Z_PARAM_DOUBLE(ypos)
+	ZEND_PARSE_PARAMETERS_END();
+	GLFW_WINDOW_ARG(window, window_obj, 1)
+
+	glfwSetCursorPos(window, xpos, ypos);
+}
+
+ZEND_FUNCTION(glfwGetInputMode)
+{
+	zend_object *window_obj;
+	zend_long mode;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJ_OF_CLASS(window_obj, glfw_ce_GLFWwindow)
+		Z_PARAM_LONG(mode)
+	ZEND_PARSE_PARAMETERS_END();
+	GLFW_WINDOW_ARG(window, window_obj, 1)
+	GLFW_INT_ARG(native_mode, mode, 2)
+
+	RETURN_LONG(glfwGetInputMode(window, native_mode));
+}
+
+ZEND_FUNCTION(glfwSetInputMode)
+{
+	zend_object *window_obj;
+	zend_long mode, value;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJ_OF_CLASS(window_obj, glfw_ce_GLFWwindow)
+		Z_PARAM_LONG(mode)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GLFW_WINDOW_ARG(window, window_obj, 1)
+	GLFW_INT_ARG(native_mode, mode, 2)
+	GLFW_INT_ARG(native_value, value, 3)
+
+	glfwSetInputMode(window, native_mode, native_value);
+}
+
+ZEND_FUNCTION(glfwRawMouseMotionSupported)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	RETURN_LONG(glfwRawMouseMotionSupported());
+}
+
+ZEND_FUNCTION(glfwGetKeyScancode)
+{
+	zend_long key;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(key)
+	ZEND_PARSE_PARAMETERS_END();
+	GLFW_INT_ARG(native_key, key, 1)
+
+	RETURN_LONG(glfwGetKeyScancode(native_key));
+}
+
+ZEND_FUNCTION(glfwGetMouseButton)
+{
+	zend_object *window_obj;
+	zend_long button;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJ_OF_CLASS(window_obj, glfw_ce_GLFWwindow)
+		Z_PARAM_LONG(button)
+	ZEND_PARSE_PARAMETERS_END();
+	GLFW_WINDOW_ARG(window, window_obj, 1)
+	GLFW_INT_ARG(native_button, button, 2)
+
+	RETURN_LONG(glfwGetMouseButton(window, native_button));
+}
+
+/* ---- Cursors -------------------------------------------------------------- */
+
+/* GLFW copies the pixels into the cursor it makes: the string is not kept. */
+ZEND_FUNCTION(glfwCreateCursor)
+{
+	zend_object *image_obj;
+	zend_long xhot, yhot;
+	GLFWimage image;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJ_OF_CLASS(image_obj, glfw_ce_GLFWimage)
+		Z_PARAM_LONG(xhot)
+		Z_PARAM_LONG(yhot)
+	ZEND_PARSE_PARAMETERS_END();
+	GLFW_INT_ARG(native_xhot, xhot, 2)
+	GLFW_INT_ARG(native_yhot, yhot, 3)
+	if (!glfw_image_from(image_obj, 1, &image)) {
+		RETURN_THROWS();
+	}
+
+	glfw_box(return_value, glfwCreateCursor(&image, native_xhot, native_yhot), glfw_ce_GLFWcursor);
+}
+
+ZEND_FUNCTION(glfwCreateStandardCursor)
+{
+	zend_long shape;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(shape)
+	ZEND_PARSE_PARAMETERS_END();
+	GLFW_INT_ARG(native_shape, shape, 1)
+
+	glfw_box(return_value, glfwCreateStandardCursor(native_shape), glfw_ce_GLFWcursor);
+}
+
+/* GLFW destroys nothing for NULL: a destroyed cursor passes through. */
+ZEND_FUNCTION(glfwDestroyCursor)
+{
+	zend_object *cursor_obj;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJ_OF_CLASS(cursor_obj, glfw_ce_GLFWcursor)
+	ZEND_PARSE_PARAMETERS_END();
+	GLFWcursor *cursor = glfw_optional_ptr(cursor_obj);
+
+	glfwDestroyCursor(cursor);
+	glfw_release_ptr(cursor);
+}
+
+/* NULL is the default arrow: a destroyed cursor passes through as it. */
+ZEND_FUNCTION(glfwSetCursor)
+{
+	zend_object *window_obj, *cursor_obj = NULL;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJ_OF_CLASS(window_obj, glfw_ce_GLFWwindow)
+		Z_PARAM_OBJ_OF_CLASS_OR_NULL(cursor_obj, glfw_ce_GLFWcursor)
+	ZEND_PARSE_PARAMETERS_END();
+	GLFW_WINDOW_ARG(window, window_obj, 1)
+
+	glfwSetCursor(window, glfw_optional_ptr(cursor_obj));
+}
+
+/* ---- Joysticks and gamepads ----------------------------------------------- */
+
+#define GLFW_PARSE_JOYSTICK zend_long jid; ZEND_PARSE_PARAMETERS_START(1, 1) Z_PARAM_LONG(jid) ZEND_PARSE_PARAMETERS_END(); GLFW_INT_ARG(native_jid, jid, 1)
+
+ZEND_FUNCTION(glfwJoystickPresent)
+{
+	GLFW_PARSE_JOYSTICK
+	RETURN_LONG(glfwJoystickPresent(native_jid));
+}
+
+ZEND_FUNCTION(glfwGetJoystickAxes)
+{
+	int count = 0;
+	GLFW_PARSE_JOYSTICK
+
+	const float *axes = glfwGetJoystickAxes(native_jid, &count);
+	if (axes == NULL) {
+		RETURN_NULL();
+	}
+	array_init_size(return_value, (uint32_t) count);
+	for (int i = 0; i < count; i++) {
+		add_next_index_double(return_value, (double) axes[i]);
+	}
+}
+
+/* The joystick's buttons or hats GLFW reports as count unsigned chars: one int each, null for NULL. */
+static void glfw_return_bytes(zval *rv, const unsigned char *bytes, int count)
+{
+	if (bytes == NULL) {
+		ZVAL_NULL(rv);
+		return;
+	}
+	array_init_size(rv, (uint32_t) count);
+	for (int i = 0; i < count; i++) {
+		add_next_index_long(rv, bytes[i]);
+	}
+}
+
+ZEND_FUNCTION(glfwGetJoystickButtons)
+{
+	int count = 0;
+	GLFW_PARSE_JOYSTICK
+
+	const unsigned char *buttons = glfwGetJoystickButtons(native_jid, &count);
+	glfw_return_bytes(return_value, buttons, count);
+}
+
+ZEND_FUNCTION(glfwGetJoystickHats)
+{
+	int count = 0;
+	GLFW_PARSE_JOYSTICK
+
+	const unsigned char *hats = glfwGetJoystickHats(native_jid, &count);
+	glfw_return_bytes(return_value, hats, count);
+}
+
+ZEND_FUNCTION(glfwGetJoystickName)
+{
+	GLFW_PARSE_JOYSTICK
+
+	const char *name = glfwGetJoystickName(native_jid);
+	if (name == NULL) {
+		RETURN_NULL();
+	}
+	RETURN_STRING(name);
+}
+
+ZEND_FUNCTION(glfwGetJoystickGUID)
+{
+	GLFW_PARSE_JOYSTICK
+
+	const char *guid = glfwGetJoystickGUID(native_jid);
+	if (guid == NULL) {
+		RETURN_NULL();
+	}
+	RETURN_STRING(guid);
+}
+
+/*
+ * The joystick ID of the user pointer calls: GLFW checks it there only with assert(), compiled out
+ * of a release build, then indexes its joystick array with it. False (and a ValueError) outside
+ * GLFW_JOYSTICK_1 to GLFW_JOYSTICK_LAST.
+ */
+static bool glfw_joystick_id(zend_long jid, uint32_t arg_num)
+{
+	if (!GLFW_PROBE_OFF("glfw-joystick-id") && (jid < GLFW_JOYSTICK_1 || jid > GLFW_JOYSTICK_LAST)) {
+		zend_argument_value_error(arg_num, "must be between GLFW_JOYSTICK_1 and GLFW_JOYSTICK_LAST"); /* binding:glfw-joystick-id */
+		return false;
+	}
+
+	return true;
+}
+
+ZEND_FUNCTION(glfwSetJoystickUserPointer)
+{
+	zend_long jid, pointer;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_LONG(jid)
+		Z_PARAM_LONG(pointer)
+	ZEND_PARSE_PARAMETERS_END();
+	if (!glfw_joystick_id(jid, 1)) {
+		RETURN_THROWS();
+	}
+
+	glfwSetJoystickUserPointer((int) jid, (void *) (uintptr_t) pointer);
+}
+
+ZEND_FUNCTION(glfwGetJoystickUserPointer)
+{
+	zend_long jid;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(jid)
+	ZEND_PARSE_PARAMETERS_END();
+	if (!glfw_joystick_id(jid, 1)) {
+		RETURN_THROWS();
+	}
+
+	RETURN_LONG((zend_long) (uintptr_t) glfwGetJoystickUserPointer((int) jid));
+}
+
+ZEND_FUNCTION(glfwJoystickIsGamepad)
+{
+	GLFW_PARSE_JOYSTICK
+	RETURN_LONG(glfwJoystickIsGamepad(native_jid));
+}
+
+static void glfw_joystick_trampoline(int jid, int event)
+{
+	zval argv[2];
+
+	ZVAL_LONG(&argv[0], jid);
+	ZVAL_LONG(&argv[1], event);
+	glfw_call(&GLFW_G(joystick_callback), 2, argv);
+}
+
+ZEND_FUNCTION(glfwSetJoystickCallback)
+{
+	zend_fcall_info fci;
+	zend_fcall_info_cache fcc;
+	zval none, *callback;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_FUNC_OR_NULL(fci, fcc)
+	ZEND_PARSE_PARAMETERS_END();
+	ZVAL_NULL(&none);
+	callback = ZEND_FCI_INITIALIZED(fci) ? &fci.function_name : &none;
+
+	glfw_swap_callback(&GLFW_G(joystick_callback), callback, return_value);
+	glfwSetJoystickCallback(Z_TYPE_P(callback) == IS_NULL ? NULL : glfw_joystick_trampoline);
+}
+
+ZEND_FUNCTION(glfwUpdateGamepadMappings)
+{
+	zend_string *mappings;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_STR(mappings)
+	ZEND_PARSE_PARAMETERS_END();
+
+	RETURN_LONG(glfwUpdateGamepadMappings(ZSTR_VAL(mappings)));
+}
+
+ZEND_FUNCTION(glfwGetGamepadName)
+{
+	GLFW_PARSE_JOYSTICK
+
+	const char *name = glfwGetGamepadName(native_jid);
+	if (name == NULL) {
+		RETURN_NULL();
+	}
+	RETURN_STRING(name);
+}
+
+/* GLFW clears the whole struct before anything else, so $state is always written. */
+ZEND_FUNCTION(glfwGetGamepadState)
+{
+	zend_long jid;
+	zval *state_ref;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_LONG(jid)
+		Z_PARAM_ZVAL(state_ref)
+	ZEND_PARSE_PARAMETERS_END();
+	GLFW_INT_ARG(native_jid, jid, 1)
+
+	GLFWgamepadstate state;
+	int result = glfwGetGamepadState(native_jid, &state);
+
+	zval buttons, axes, obj;
+	array_init_size(&buttons, 15);
+	for (int i = 0; i < 15; i++) {
+		add_next_index_long(&buttons, state.buttons[i]);
+	}
+	array_init_size(&axes, 6);
+	for (int i = 0; i < 6; i++) {
+		add_next_index_double(&axes, (double) state.axes[i]);
+	}
+	object_init_ex(&obj, glfw_ce_GLFWgamepadstate);
+	zend_update_property(glfw_ce_GLFWgamepadstate, Z_OBJ(obj), ZEND_STRL("buttons"), &buttons);
+	zend_update_property(glfw_ce_GLFWgamepadstate, Z_OBJ(obj), ZEND_STRL("axes"), &axes);
+	zval_ptr_dtor(&buttons);
+	zval_ptr_dtor(&axes);
+	ZEND_TRY_ASSIGN_REF_VALUE(state_ref, &obj);
+
+	RETURN_LONG(result);
+}
+
+/* ---- Clipboard ------------------------------------------------------------ */
+
+/* GLFW 3.4 ignores the window and takes NULL for it. */
+ZEND_FUNCTION(glfwSetClipboardString)
+{
+	zend_object *window_obj = NULL;
+	zend_string *string;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJ_OF_CLASS_OR_NULL(window_obj, glfw_ce_GLFWwindow)
+		Z_PARAM_STR(string)
+	ZEND_PARSE_PARAMETERS_END();
+
+	glfwSetClipboardString(glfw_optional_ptr(window_obj), ZSTR_VAL(string));
+}
+
+ZEND_FUNCTION(glfwGetClipboardString)
+{
+	zend_object *window_obj = NULL;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJ_OF_CLASS_OR_NULL(window_obj, glfw_ce_GLFWwindow)
+	ZEND_PARSE_PARAMETERS_END();
+
+	const char *string = glfwGetClipboardString(glfw_optional_ptr(window_obj));
+	if (string == NULL) {
+		RETURN_NULL();
+	}
+	RETURN_STRING(string);
 }
 
 /* ---- Events and time ------------------------------------------------------ */

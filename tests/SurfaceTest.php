@@ -47,7 +47,7 @@ it('exposes every function, constant and class the stubs declare', function (): 
         expect(class_exists($class))->toBeTrue("{$class} is missing");
     }
 
-    expect(count($declared['functions']))->toBe(PHP_OS_FAMILY === 'Darwin' ? 96 : 104);
+    expect(count($declared['functions']))->toBe(PHP_OS_FAMILY === 'Darwin' ? 131 : 141);
 });
 
 it('reports its version', function (): void {

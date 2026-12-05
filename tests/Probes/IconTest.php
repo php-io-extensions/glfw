@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 // Sites glfw-icon-pixels-length and glfw-list-count (outcome 1): GLFW reads 4 × width × height bytes of
-// each image's pixels, and count images. A short pixel string, or a count past the list, makes it read
-// past PHP's memory. On macOS GLFW ignores window icons (Cocoa has none), so the crash shows on X11 and
-// Wayland only: the probe runs on Linux.
+// each image's pixels, a window icon's and a cursor's alike, and count images. A short pixel string, or
+// a count past the list, makes it read past PHP's memory. On macOS GLFW ignores window icons (Cocoa has
+// none), so the icon crashes show on X11 and Wayland only; the cursor's shows everywhere.
 
 beforeEach(fn () => requireProbeBuild());
 
@@ -22,6 +22,18 @@ it('refuses icon pixels shorter than 4 × width × height, which GLFW reads past
         ->and($kept['stdout'])->toContain('REFUSED ValueError')
         ->and($off['signal'])->toBeIn([PROBE_SIGSEGV, PROBE_SIGBUS]);
 })->skip(PHP_OS_FAMILY === 'Darwin', 'GLFW ignores window icons on macOS');
+
+it('refuses cursor pixels shorter than 4 × width × height, which GLFW reads past (SIGSEGV) without the refusal', function (): void {
+    $code = "glfwCreateCursor(new GLFWimage(1024, 1024, 'ab'), 0, 0);";
+
+    // GLFW copies the pixels: Zend's allocator keeps the over-read in mapped memory, a guard page faults it.
+    $kept = glfwProbe($code, null);
+    $off = glfwProbe($code, 'glfw-icon-pixels-length', gmalloc: true);
+
+    expect($kept['signal'])->toBeNull()
+        ->and($kept['stdout'])->toContain('REFUSED ValueError: glfwCreateCursor(): Argument #1 ($image) must hold pixels of at least 4 x width x height bytes')
+        ->and($off['signal'])->toBeIn([PROBE_SIGSEGV, PROBE_SIGBUS]);
+});
 
 it('refuses an image count past the list, which GLFW reads past (SIGSEGV) without the refusal', function (): void {
     $code = <<<'PHP'

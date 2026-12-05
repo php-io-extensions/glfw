@@ -42,4 +42,21 @@ function glfwGetEGLDisplay(): int {}
 function glfwGetEGLContext(GLFWwindow $window): int {}
 
 function glfwGetEGLSurface(GLFWwindow $window): int {}
+
+/** Sets the X11 PRIMARY selection, as UTF-8. */
+function glfwSetX11SelectionString(string $string): void {}
+
+/** The X11 PRIMARY selection as UTF-8, null when it holds no text or the platform is not X11. */
+function glfwGetX11SelectionString(): ?string {}
 #endif
+
+/* OSMesa, on every platform GLFW builds it for: a window made with GLFW_CONTEXT_CREATION_API GLFW_OSMESA_CONTEXT_API */
+
+/** GLFW_TRUE or GLFW_FALSE; on GLFW_TRUE the color buffer's size, OSMesa pixel format and address. */
+function glfwGetOSMesaColorBuffer(GLFWwindow $window, ?int &$width, ?int &$height, ?int &$format, ?int &$buffer): int {}
+
+/** GLFW_TRUE or GLFW_FALSE; on GLFW_TRUE the depth buffer's size, bytes per value and address. */
+function glfwGetOSMesaDepthBuffer(GLFWwindow $window, ?int &$width, ?int &$height, ?int &$bytesPerValue, ?int &$buffer): int {}
+
+/** The window's OSMesaContext, 0 when its context is not one. */
+function glfwGetOSMesaContext(GLFWwindow $window): int {}

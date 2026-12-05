@@ -10,10 +10,12 @@ declare(strict_types=1);
 dataset('input callbacks', [
     'key' => 'glfwSetKeyCallback',
     'char' => 'glfwSetCharCallback',
+    'char with modifiers' => 'glfwSetCharModsCallback',
     'mouse button' => 'glfwSetMouseButtonCallback',
     'cursor position' => 'glfwSetCursorPosCallback',
     'cursor enter' => 'glfwSetCursorEnterCallback',
     'scroll' => 'glfwSetScrollCallback',
+    'drop' => 'glfwSetDropCallback',
 ]);
 
 it('returns the callback it replaces', function (string $set): void {

@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 0846e7743f1448ca6f759f6f58c015906b4c6f7e */
+ * Stub hash: 49ded96cb2802566d3a8cf7af105ba06a53a5e4f */
 
 #if defined(__APPLE__)
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetCocoaWindow, 0, 1, IS_LONG, 0)
@@ -44,7 +44,34 @@ ZEND_END_ARG_INFO()
 #define arginfo_glfwGetEGLContext arginfo_glfwGetX11Window
 
 #define arginfo_glfwGetEGLSurface arginfo_glfwGetX11Window
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwSetX11SelectionString, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, string, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetX11SelectionString, 0, 0, IS_STRING, 1)
+ZEND_END_ARG_INFO()
 #endif
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetOSMesaColorBuffer, 0, 5, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(0, window, GLFWwindow, 0)
+	ZEND_ARG_TYPE_INFO(1, width, IS_LONG, 1)
+	ZEND_ARG_TYPE_INFO(1, height, IS_LONG, 1)
+	ZEND_ARG_TYPE_INFO(1, format, IS_LONG, 1)
+	ZEND_ARG_TYPE_INFO(1, buffer, IS_LONG, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetOSMesaDepthBuffer, 0, 5, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(0, window, GLFWwindow, 0)
+	ZEND_ARG_TYPE_INFO(1, width, IS_LONG, 1)
+	ZEND_ARG_TYPE_INFO(1, height, IS_LONG, 1)
+	ZEND_ARG_TYPE_INFO(1, bytesPerValue, IS_LONG, 1)
+	ZEND_ARG_TYPE_INFO(1, buffer, IS_LONG, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetOSMesaContext, 0, 1, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(0, window, GLFWwindow, 0)
+ZEND_END_ARG_INFO()
 
 #if defined(__APPLE__)
 ZEND_FUNCTION(glfwGetCocoaWindow);
@@ -65,7 +92,12 @@ ZEND_FUNCTION(glfwGetGLXWindow);
 ZEND_FUNCTION(glfwGetEGLDisplay);
 ZEND_FUNCTION(glfwGetEGLContext);
 ZEND_FUNCTION(glfwGetEGLSurface);
+ZEND_FUNCTION(glfwSetX11SelectionString);
+ZEND_FUNCTION(glfwGetX11SelectionString);
 #endif
+ZEND_FUNCTION(glfwGetOSMesaColorBuffer);
+ZEND_FUNCTION(glfwGetOSMesaDepthBuffer);
+ZEND_FUNCTION(glfwGetOSMesaContext);
 
 static const zend_function_entry ext_functions[] = {
 #if defined(__APPLE__)
@@ -87,6 +119,11 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(glfwGetEGLDisplay, arginfo_glfwGetEGLDisplay)
 	ZEND_FE(glfwGetEGLContext, arginfo_glfwGetEGLContext)
 	ZEND_FE(glfwGetEGLSurface, arginfo_glfwGetEGLSurface)
+	ZEND_FE(glfwSetX11SelectionString, arginfo_glfwSetX11SelectionString)
+	ZEND_FE(glfwGetX11SelectionString, arginfo_glfwGetX11SelectionString)
 #endif
+	ZEND_FE(glfwGetOSMesaColorBuffer, arginfo_glfwGetOSMesaColorBuffer)
+	ZEND_FE(glfwGetOSMesaDepthBuffer, arginfo_glfwGetOSMesaDepthBuffer)
+	ZEND_FE(glfwGetOSMesaContext, arginfo_glfwGetOSMesaContext)
 	ZEND_FE_END
 };

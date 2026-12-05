@@ -10,7 +10,8 @@ declare(strict_types=1);
  *   php84 scripts/support.php --check   exits 1 when either differs (the date is not compared)
  *
  * The headers are read at the GLFW 3.4 tag, cached under scripts/.support-cache/. A member is a
- * GLFWAPI function declaration; input functions count too, though this extension leaves them out.
+ * GLFWAPI function declaration, the platform-only ones included: those of a platform this extension
+ * does not build for stay unbound.
  */
 
 const SUPPORT_LABEL = 'GLFW API';

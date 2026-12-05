@@ -28,7 +28,14 @@ unsigned long glfwGetGLXWindow(GLFWwindow *window);
 void *glfwGetEGLDisplay(void);
 void *glfwGetEGLContext(GLFWwindow *window);
 void *glfwGetEGLSurface(GLFWwindow *window);
+void glfwSetX11SelectionString(const char *string);
+const char *glfwGetX11SelectionString(void);
 #endif
+
+/* GLFW builds OSMesa on macOS and Linux alike; an OSMesaContext is a pointer. */
+int glfwGetOSMesaColorBuffer(GLFWwindow *window, int *width, int *height, int *format, void **buffer);
+int glfwGetOSMesaDepthBuffer(GLFWwindow *window, int *width, int *height, int *bytesPerValue, void **buffer);
+void *glfwGetOSMesaContext(GLFWwindow *window);
 
 void glfw_register_glfw3native(int module_number)
 {
@@ -84,4 +91,88 @@ GLFW_NATIVE_OF_WINDOW(glfwGetGLXWindow)
 GLFW_NATIVE_GLOBAL(glfwGetEGLDisplay)
 GLFW_NATIVE_OF_WINDOW(glfwGetEGLContext)
 GLFW_NATIVE_OF_WINDOW(glfwGetEGLSurface)
+
+ZEND_FUNCTION(glfwSetX11SelectionString)
+{
+	zend_string *string;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_STR(string)
+	ZEND_PARSE_PARAMETERS_END();
+
+	glfwSetX11SelectionString(ZSTR_VAL(string));
+}
+
+ZEND_FUNCTION(glfwGetX11SelectionString)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+
+	const char *string = glfwGetX11SelectionString();
+	if (string == NULL) {
+		RETURN_NULL();
+	}
+	RETURN_STRING(string);
+}
 #endif
+
+/*
+ * An OSMesa buffer's three ints and address: GLFW writes them only when it answers GLFW_TRUE, and
+ * the by-reference parameters are written only then too.
+ */
+static void glfw_assign_osmesa_buffer(zval **refs, const int *values, void *buffer)
+{
+	for (int i = 0; i < 3 && !EG(exception); i++) {
+		ZEND_TRY_ASSIGN_REF_LONG(refs[i], values[i]);
+	}
+	if (!EG(exception)) {
+		ZEND_TRY_ASSIGN_REF_LONG(refs[3], (zend_long) (uintptr_t) buffer);
+	}
+}
+
+ZEND_FUNCTION(glfwGetOSMesaColorBuffer)
+{
+	zend_object *window_obj;
+	zval *refs[4];
+	int values[3] = { 0, 0, 0 };
+	void *buffer = NULL;
+
+	ZEND_PARSE_PARAMETERS_START(5, 5)
+		Z_PARAM_OBJ_OF_CLASS(window_obj, glfw_ce_GLFWwindow)
+		Z_PARAM_ZVAL(refs[0])
+		Z_PARAM_ZVAL(refs[1])
+		Z_PARAM_ZVAL(refs[2])
+		Z_PARAM_ZVAL(refs[3])
+	ZEND_PARSE_PARAMETERS_END();
+	GLFW_WINDOW_ARG(window, window_obj, 1)
+
+	int result = glfwGetOSMesaColorBuffer(window, &values[0], &values[1], &values[2], &buffer);
+	if (result == GLFW_TRUE) {
+		glfw_assign_osmesa_buffer(refs, values, buffer);
+	}
+	RETURN_LONG(result);
+}
+
+ZEND_FUNCTION(glfwGetOSMesaDepthBuffer)
+{
+	zend_object *window_obj;
+	zval *refs[4];
+	int values[3] = { 0, 0, 0 };
+	void *buffer = NULL;
+
+	ZEND_PARSE_PARAMETERS_START(5, 5)
+		Z_PARAM_OBJ_OF_CLASS(window_obj, glfw_ce_GLFWwindow)
+		Z_PARAM_ZVAL(refs[0])
+		Z_PARAM_ZVAL(refs[1])
+		Z_PARAM_ZVAL(refs[2])
+		Z_PARAM_ZVAL(refs[3])
+	ZEND_PARSE_PARAMETERS_END();
+	GLFW_WINDOW_ARG(window, window_obj, 1)
+
+	int result = glfwGetOSMesaDepthBuffer(window, &values[0], &values[1], &values[2], &buffer);
+	if (result == GLFW_TRUE) {
+		glfw_assign_osmesa_buffer(refs, values, buffer);
+	}
+	RETURN_LONG(result);
+}
+
+GLFW_NATIVE_OF_WINDOW(glfwGetOSMesaContext)

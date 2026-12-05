@@ -1,11 +1,11 @@
 # glfw
 
 [![CI](https://img.shields.io/github/actions/workflow/status/php-io-extensions/glfw/ci.yml?style=flat-square&label=CI)](https://github.com/php-io-extensions/glfw/actions/workflows/ci.yml)
-[![GLFW API](https://img.shields.io/badge/GLFW_API-72.5%25_%28108%2F149%29-blue?style=flat-square)](SUPPORT.md)
+[![GLFW API](https://img.shields.io/badge/GLFW_API-97.3%25_%28145%2F149%29-blue?style=flat-square)](SUPPORT.md)
 
-1:1 PHP bindings of GLFW 3.4: initialization and errors, monitors, video modes and gamma, windows with their hints, attributes and callbacks, events and time, OpenGL contexts, Vulkan surfaces, and native handles. Version 0.11.1. Linux and macOS.
+1:1 PHP bindings of GLFW 3.4: initialization, allocator and errors, monitors, video modes and gamma, windows with their hints, attributes and callbacks, input (keys, mouse, cursors, input modes, joysticks, gamepads, clipboard), events and time, OpenGL contexts, Vulkan surfaces, and native handles. Version 0.11.1. Linux and macOS.
 
-Input is bound in part: the key, char, mouse button, cursor position, cursor enter and scroll callbacks, with the action, key, modifier and mouse button constants, and `glfwGetKeyName`, `glfwGetCursorPos` and `glfwGetKey`. The other polling calls, cursors, input modes, clipboard, joystick and gamepad are not bound. Function and constant names are the C names. A handle is one PHP object per native pointer. Dropping the last PHP reference does not destroy the native object.
+Every function GLFW 3.4 exports on Linux and macOS is bound. The four it builds for Windows only (`glfwGetWin32Window`, `glfwGetWin32Adapter`, `glfwGetWin32Monitor`, `glfwGetWGLContext`) are not. Function and constant names are the C names. A handle is one PHP object per native pointer. Dropping the last PHP reference does not destroy the native object.
 
 ## Requirements
 
@@ -36,21 +36,22 @@ The macOS installer ad-hoc signs the `.so` and writes `30-glfw.ini`, unless an i
 
 Bindings are the C API with these translations:
 
-- An out-parameter is a by-reference parameter (`glfwGetWindowSize($window, $width, $height)`).
-- A `GLFWwindow *` or `GLFWmonitor *` is a `GLFWwindow` or `GLFWmonitor` handle; `NULL` is `null`.
-- A `const GLFWvidmode *` GLFW returns is a copied `GLFWvidmode`. A list GLFW returns with a count (`glfwGetMonitors`, `glfwGetVideoModes`, `glfwGetRequiredInstanceExtensions`) is a PHP list.
-- `GLFWgammaramp` holds three lists of 16-bit ints, one length (the C struct's `size`). `GLFWimage` holds RGBA8 pixels as a string of 4 × width × height bytes; `glfwSetWindowIcon($window, $count, $images)` takes a list of them and its C count.
-- A function address, a Vulkan handle, or a native handle is an `int`.
+- An out-parameter is a by-reference parameter (`glfwGetWindowSize($window, $width, $height)`), and so is a struct GLFW fills (`glfwGetGamepadState($jid, $state)` writes a `GLFWgamepadstate`).
+- A `GLFWwindow *`, `GLFWmonitor *` or `GLFWcursor *` is a `GLFWwindow`, `GLFWmonitor` or `GLFWcursor` handle; `NULL` is `null`.
+- A `const GLFWvidmode *` GLFW returns is a copied `GLFWvidmode`. A list GLFW returns or hands a callback with a count (`glfwGetMonitors`, `glfwGetVideoModes`, `glfwGetRequiredInstanceExtensions`, `glfwGetJoystickAxes`, `glfwGetJoystickButtons`, `glfwGetJoystickHats`, the drop callback's paths) is a PHP list.
+- `GLFWgammaramp` holds three lists of 16-bit ints, one length (the C struct's `size`). `GLFWimage` holds RGBA8 pixels as a string of 4 × width × height bytes; `glfwCreateCursor($image, $xhot, $yhot)` takes one, and `glfwSetWindowIcon($window, $count, $images)` takes a list of them and its C count. `GLFWallocator` holds the addresses of three C allocation functions and their user data.
+- A function address, a user pointer, a Vulkan handle, or a native handle is an `int`.
 - A callback is a PHP callable or `null`, called directly from GLFW with the C arguments, a `GLFWwindow` first. A `glfwSet*Callback` returns the callable it replaces, or `null`.
 - A C `int` is an `int`, `GLFW_TRUE`/`GLFW_FALSE` included (`glfwInit`, `glfwWindowShouldClose`, focus callbacks). An int argument converts to C `int` as C converts it.
-- `pointer()` is the address, 0 once the window is destroyed or the monitor disconnected; `fromPointer(0)` is `null`.
+- `pointer()` is the address, 0 once the window or cursor is destroyed or the monitor disconnected; `fromPointer(0)` is `null`.
 
 Failure is `glfwGetError()` or the error callback, as in C. Constants are PHP constants under their C names, with the values of the GLFW header.
 
 The extension refuses a call only where GLFW would crash the process:
 
-- a destroyed window or disconnected monitor (`ValueError`), except where GLFW takes `NULL` (`glfwDestroyWindow`, `glfwMakeContextCurrent`, the monitor and share of `glfwCreateWindow`, the monitor of `glfwSetWindowMonitor`);
-- an icon whose pixels are shorter than 4 × width × height bytes, or a `$count` past the `$images` list.
+- a destroyed window or disconnected monitor (`ValueError`), except where GLFW takes `NULL` (`glfwDestroyWindow`, `glfwMakeContextCurrent`, the monitor and share of `glfwCreateWindow`, the monitor of `glfwSetWindowMonitor`, the window of the clipboard calls, and every cursor);
+- an icon or cursor image whose pixels are shorter than 4 × width × height bytes, or a `$count` past the `$images` list;
+- a joystick ID outside `GLFW_JOYSTICK_1`…`GLFW_JOYSTICK_LAST` for `glfwSetJoystickUserPointer` and `glfwGetJoystickUserPointer`, the two joystick calls GLFW indexes without checking.
 
 `tests/Probes` shows each crash on a probe build (`GLFW_CONFIGURE="--enable-glfw-probes" ./install-macos.sh`).
 
@@ -99,13 +100,14 @@ GLFW finds the Vulkan loader on the dynamic linker's path. Homebrew's loader on 
 
 ## Native handles
 
-`glfwGetCocoaWindow`, `glfwGetCocoaView`, `glfwGetCocoaMonitor` and `glfwGetNSGLContext` on macOS; `glfwGetX11*`, `glfwGetWayland*`, `glfwGetGLX*` and `glfwGetEGL*` on Linux. Each answers an address or an id, for another extension to adopt (`NSWindow::fromPointer(glfwGetCocoaWindow($window))`).
+`glfwGetCocoaWindow`, `glfwGetCocoaView`, `glfwGetCocoaMonitor` and `glfwGetNSGLContext` on macOS; `glfwGetX11*`, `glfwGetWayland*`, `glfwGetGLX*` and `glfwGetEGL*` on Linux; `glfwGetOSMesaContext`, `glfwGetOSMesaColorBuffer` and `glfwGetOSMesaDepthBuffer` on both, for a window made with `GLFW_OSMESA_CONTEXT_API`. Each answers an address or an id, for another extension to adopt (`NSWindow::fromPointer(glfwGetCocoaWindow($window))`). On X11, `glfwSetX11SelectionString` and `glfwGetX11SelectionString` write and read the PRIMARY selection.
 
 ## Platform differences
 
 GLFW's own, reported through `glfwGetError()`:
 
 - **Wayland** gives the window's position, opacity and icon, and the monitor's gamma, to the compositor: those calls fail with `GLFW_FEATURE_UNAVAILABLE`. A client is never told it was iconified. A size the program sets is not called back; sizes the compositor sets are. The compositor picks the windowed size after full screen and draws the decorations, so the frame size reads as 0.
+- **The Wayland clipboard** is offered to the focused client only: a program whose window has no focus reads `null` with `GLFW_FORMAT_UNAVAILABLE`.
 - **Wayland decorations** come from libdecor's GTK 3 plugin by default. In a process that has also loaded GTK 4 (ext-gtk), GTK 3's type registration deadlocks in `glfwShowWindow`; set `glfwInitHint(GLFW_WAYLAND_LIBDECOR, GLFW_WAYLAND_DISABLE_LIBDECOR)` before `glfwInit()` there.
 - **macOS** has no window icon (`GLFW_FEATURE_UNAVAILABLE`), reports the current video mode in points and lists modes in pixels, and counts `GLFW_POSITION_Y` from the screen's bottom in GLFW 3.4.0.
 - **Focus** is granted by the window manager: macOS refuses activation while the user works in another app, and Wayland compositors give focus on user input.

@@ -5,13 +5,14 @@
     "GLFWgammaramp": {"methods": ["__construct"], "forwards": "a C struct of three pointers and one size: three lists of one length"}
   },
   "helpers": {
-    "marshal": ["glfw_handle_ptr", "glfw_gamma_from", "glfw_list_count", "glfw_images_from"],
+    "marshal": ["glfw_handle_ptr", "glfw_gamma_from", "glfw_list_count", "glfw_images_from", "glfw_image_from", "glfw_joystick_id"],
     "translate": []
   },
   "sites": {
     "glfw-released-handle": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/ReleasedHandleTest.php"},
     "glfw-icon-pixels-length": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/IconTest.php"},
-    "glfw-list-count": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/IconTest.php"}
+    "glfw-list-count": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/IconTest.php"},
+    "glfw-joystick-id": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/JoystickTest.php"}
   },
   "typemap": {
     "VkInstance": ["int"],
@@ -36,6 +37,7 @@
     "EGLContext": ["int"],
     "EGLSurface": ["int"],
     "GLFWimage*": ["array"],
-    "VkResult": ["int"]
+    "VkResult": ["int"],
+    "OSMesaContext": ["int"]
   }
 }

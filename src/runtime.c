@@ -169,10 +169,12 @@ static void glfw_unset_native_callbacks(GLFWwindow *window)
 	glfwSetWindowContentScaleCallback(window, NULL);
 	glfwSetKeyCallback(window, NULL);
 	glfwSetCharCallback(window, NULL);
+	glfwSetCharModsCallback(window, NULL);
 	glfwSetMouseButtonCallback(window, NULL);
 	glfwSetCursorPosCallback(window, NULL);
 	glfwSetCursorEnterCallback(window, NULL);
 	glfwSetScrollCallback(window, NULL);
+	glfwSetDropCallback(window, NULL);
 }
 
 void glfw_callbacks_drop_all(bool unset_native)

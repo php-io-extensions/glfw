@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 5dd8a3b2b8afa410d64c290fe4531e906269bdda */
+ * Stub hash: 780f378b0baa1e80f09e7aaf3aef8eb9bdbed013 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwInit, 0, 0, IS_LONG, 0)
 ZEND_END_ARG_INFO()
@@ -10,6 +10,10 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwInitHint, 0, 2, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, hint, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwInitAllocator, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, allocator, GLFWallocator, 1)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetVersion, 0, 3, IS_VOID, 0)
@@ -68,6 +72,15 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetMonitorContentScale, 0, 3
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetMonitorName, 0, 1, IS_STRING, 1)
+	ZEND_ARG_OBJ_INFO(0, monitor, GLFWmonitor, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwSetMonitorUserPointer, 0, 2, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, monitor, GLFWmonitor, 0)
+	ZEND_ARG_TYPE_INFO(0, pointer, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetMonitorUserPointer, 0, 1, IS_LONG, 0)
 	ZEND_ARG_OBJ_INFO(0, monitor, GLFWmonitor, 0)
 ZEND_END_ARG_INFO()
 
@@ -242,6 +255,13 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwSetWindowAttrib, 0, 3, IS_VO
 	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwSetWindowUserPointer, 0, 2, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, window, GLFWwindow, 0)
+	ZEND_ARG_TYPE_INFO(0, pointer, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_glfwGetWindowUserPointer arginfo_glfwWindowShouldClose
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwSetWindowPosCallback, 0, 2, IS_CALLABLE, 1)
 	ZEND_ARG_OBJ_INFO(0, window, GLFWwindow, 0)
 	ZEND_ARG_TYPE_INFO(0, callback, IS_CALLABLE, 1)
@@ -267,6 +287,8 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_glfwSetCharCallback arginfo_glfwSetWindowPosCallback
 
+#define arginfo_glfwSetCharModsCallback arginfo_glfwSetWindowPosCallback
+
 #define arginfo_glfwSetMouseButtonCallback arginfo_glfwSetWindowPosCallback
 
 #define arginfo_glfwSetCursorPosCallback arginfo_glfwSetWindowPosCallback
@@ -275,9 +297,28 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_glfwSetScrollCallback arginfo_glfwSetWindowPosCallback
 
+#define arginfo_glfwSetDropCallback arginfo_glfwSetWindowPosCallback
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetInputMode, 0, 2, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(0, window, GLFWwindow, 0)
+	ZEND_ARG_TYPE_INFO(0, mode, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwSetInputMode, 0, 3, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, window, GLFWwindow, 0)
+	ZEND_ARG_TYPE_INFO(0, mode, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_glfwRawMouseMotionSupported arginfo_glfwInit
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetKeyName, 0, 2, IS_STRING, 1)
 	ZEND_ARG_TYPE_INFO(0, key, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, scancode, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetKeyScancode, 0, 1, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, key, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetCursorPos, 0, 3, IS_VOID, 0)
@@ -286,9 +327,88 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetCursorPos, 0, 3, IS_VOID,
 	ZEND_ARG_TYPE_INFO(1, ypos, IS_DOUBLE, 1)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwSetCursorPos, 0, 3, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, window, GLFWwindow, 0)
+	ZEND_ARG_TYPE_INFO(0, xpos, IS_DOUBLE, 0)
+	ZEND_ARG_TYPE_INFO(0, ypos, IS_DOUBLE, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetKey, 0, 2, IS_LONG, 0)
 	ZEND_ARG_OBJ_INFO(0, window, GLFWwindow, 0)
 	ZEND_ARG_TYPE_INFO(0, key, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetMouseButton, 0, 2, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(0, window, GLFWwindow, 0)
+	ZEND_ARG_TYPE_INFO(0, button, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_glfwCreateCursor, 0, 3, GLFWcursor, 1)
+	ZEND_ARG_OBJ_INFO(0, image, GLFWimage, 0)
+	ZEND_ARG_TYPE_INFO(0, xhot, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, yhot, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_glfwCreateStandardCursor, 0, 1, GLFWcursor, 1)
+	ZEND_ARG_TYPE_INFO(0, shape, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwDestroyCursor, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, cursor, GLFWcursor, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwSetCursor, 0, 2, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, window, GLFWwindow, 0)
+	ZEND_ARG_OBJ_INFO(0, cursor, GLFWcursor, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwJoystickPresent, 0, 1, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, jid, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetJoystickAxes, 0, 1, IS_ARRAY, 1)
+	ZEND_ARG_TYPE_INFO(0, jid, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_glfwGetJoystickButtons arginfo_glfwGetJoystickAxes
+
+#define arginfo_glfwGetJoystickHats arginfo_glfwGetJoystickAxes
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetJoystickName, 0, 1, IS_STRING, 1)
+	ZEND_ARG_TYPE_INFO(0, jid, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_glfwGetJoystickGUID arginfo_glfwGetJoystickName
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwSetJoystickUserPointer, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, jid, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, pointer, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_glfwGetJoystickUserPointer arginfo_glfwJoystickPresent
+
+#define arginfo_glfwJoystickIsGamepad arginfo_glfwJoystickPresent
+
+#define arginfo_glfwSetJoystickCallback arginfo_glfwSetErrorCallback
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwUpdateGamepadMappings, 0, 1, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, string, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_glfwGetGamepadName arginfo_glfwGetJoystickName
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetGamepadState, 0, 2, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, jid, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(1, state, GLFWgamepadstate, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwSetClipboardString, 0, 2, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, window, GLFWwindow, 1)
+	ZEND_ARG_TYPE_INFO(0, string, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwGetClipboardString, 0, 1, IS_STRING, 1)
+	ZEND_ARG_OBJ_INFO(0, window, GLFWwindow, 1)
 ZEND_END_ARG_INFO()
 
 #define arginfo_glfwPollEvents arginfo_glfwTerminate
@@ -374,6 +494,12 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_class_GLFWmonitor_fromPointer arginfo_class_GLFWwindow_fromPointer
 
+#define arginfo_class_GLFWcursor___construct arginfo_class_GLFWwindow___construct
+
+#define arginfo_class_GLFWcursor_pointer arginfo_glfwInit
+
+#define arginfo_class_GLFWcursor_fromPointer arginfo_class_GLFWwindow_fromPointer
+
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_GLFWgammaramp___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, red, IS_ARRAY, 0, "[]")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, green, IS_ARRAY, 0, "[]")
@@ -389,6 +515,7 @@ ZEND_END_ARG_INFO()
 ZEND_FUNCTION(glfwInit);
 ZEND_FUNCTION(glfwTerminate);
 ZEND_FUNCTION(glfwInitHint);
+ZEND_FUNCTION(glfwInitAllocator);
 ZEND_FUNCTION(glfwGetVersion);
 ZEND_FUNCTION(glfwGetVersionString);
 ZEND_FUNCTION(glfwGetError);
@@ -402,6 +529,8 @@ ZEND_FUNCTION(glfwGetMonitorWorkarea);
 ZEND_FUNCTION(glfwGetMonitorPhysicalSize);
 ZEND_FUNCTION(glfwGetMonitorContentScale);
 ZEND_FUNCTION(glfwGetMonitorName);
+ZEND_FUNCTION(glfwSetMonitorUserPointer);
+ZEND_FUNCTION(glfwGetMonitorUserPointer);
 ZEND_FUNCTION(glfwSetMonitorCallback);
 ZEND_FUNCTION(glfwGetVideoModes);
 ZEND_FUNCTION(glfwGetVideoMode);
@@ -440,6 +569,8 @@ ZEND_FUNCTION(glfwGetWindowMonitor);
 ZEND_FUNCTION(glfwSetWindowMonitor);
 ZEND_FUNCTION(glfwGetWindowAttrib);
 ZEND_FUNCTION(glfwSetWindowAttrib);
+ZEND_FUNCTION(glfwSetWindowUserPointer);
+ZEND_FUNCTION(glfwGetWindowUserPointer);
 ZEND_FUNCTION(glfwSetWindowPosCallback);
 ZEND_FUNCTION(glfwSetWindowSizeCallback);
 ZEND_FUNCTION(glfwSetWindowCloseCallback);
@@ -451,13 +582,40 @@ ZEND_FUNCTION(glfwSetFramebufferSizeCallback);
 ZEND_FUNCTION(glfwSetWindowContentScaleCallback);
 ZEND_FUNCTION(glfwSetKeyCallback);
 ZEND_FUNCTION(glfwSetCharCallback);
+ZEND_FUNCTION(glfwSetCharModsCallback);
 ZEND_FUNCTION(glfwSetMouseButtonCallback);
 ZEND_FUNCTION(glfwSetCursorPosCallback);
 ZEND_FUNCTION(glfwSetCursorEnterCallback);
 ZEND_FUNCTION(glfwSetScrollCallback);
+ZEND_FUNCTION(glfwSetDropCallback);
+ZEND_FUNCTION(glfwGetInputMode);
+ZEND_FUNCTION(glfwSetInputMode);
+ZEND_FUNCTION(glfwRawMouseMotionSupported);
 ZEND_FUNCTION(glfwGetKeyName);
+ZEND_FUNCTION(glfwGetKeyScancode);
 ZEND_FUNCTION(glfwGetCursorPos);
+ZEND_FUNCTION(glfwSetCursorPos);
 ZEND_FUNCTION(glfwGetKey);
+ZEND_FUNCTION(glfwGetMouseButton);
+ZEND_FUNCTION(glfwCreateCursor);
+ZEND_FUNCTION(glfwCreateStandardCursor);
+ZEND_FUNCTION(glfwDestroyCursor);
+ZEND_FUNCTION(glfwSetCursor);
+ZEND_FUNCTION(glfwJoystickPresent);
+ZEND_FUNCTION(glfwGetJoystickAxes);
+ZEND_FUNCTION(glfwGetJoystickButtons);
+ZEND_FUNCTION(glfwGetJoystickHats);
+ZEND_FUNCTION(glfwGetJoystickName);
+ZEND_FUNCTION(glfwGetJoystickGUID);
+ZEND_FUNCTION(glfwSetJoystickUserPointer);
+ZEND_FUNCTION(glfwGetJoystickUserPointer);
+ZEND_FUNCTION(glfwJoystickIsGamepad);
+ZEND_FUNCTION(glfwSetJoystickCallback);
+ZEND_FUNCTION(glfwUpdateGamepadMappings);
+ZEND_FUNCTION(glfwGetGamepadName);
+ZEND_FUNCTION(glfwGetGamepadState);
+ZEND_FUNCTION(glfwSetClipboardString);
+ZEND_FUNCTION(glfwGetClipboardString);
 ZEND_FUNCTION(glfwPollEvents);
 ZEND_FUNCTION(glfwWaitEvents);
 ZEND_FUNCTION(glfwWaitEventsTimeout);
@@ -484,6 +642,9 @@ ZEND_METHOD(GLFWwindow, fromPointer);
 ZEND_METHOD(GLFWmonitor, __construct);
 ZEND_METHOD(GLFWmonitor, pointer);
 ZEND_METHOD(GLFWmonitor, fromPointer);
+ZEND_METHOD(GLFWcursor, __construct);
+ZEND_METHOD(GLFWcursor, pointer);
+ZEND_METHOD(GLFWcursor, fromPointer);
 ZEND_METHOD(GLFWgammaramp, __construct);
 ZEND_METHOD(GLFWimage, __construct);
 
@@ -491,6 +652,7 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(glfwInit, arginfo_glfwInit)
 	ZEND_FE(glfwTerminate, arginfo_glfwTerminate)
 	ZEND_FE(glfwInitHint, arginfo_glfwInitHint)
+	ZEND_FE(glfwInitAllocator, arginfo_glfwInitAllocator)
 	ZEND_FE(glfwGetVersion, arginfo_glfwGetVersion)
 	ZEND_FE(glfwGetVersionString, arginfo_glfwGetVersionString)
 	ZEND_FE(glfwGetError, arginfo_glfwGetError)
@@ -504,6 +666,8 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(glfwGetMonitorPhysicalSize, arginfo_glfwGetMonitorPhysicalSize)
 	ZEND_FE(glfwGetMonitorContentScale, arginfo_glfwGetMonitorContentScale)
 	ZEND_FE(glfwGetMonitorName, arginfo_glfwGetMonitorName)
+	ZEND_FE(glfwSetMonitorUserPointer, arginfo_glfwSetMonitorUserPointer)
+	ZEND_FE(glfwGetMonitorUserPointer, arginfo_glfwGetMonitorUserPointer)
 	ZEND_FE(glfwSetMonitorCallback, arginfo_glfwSetMonitorCallback)
 	ZEND_FE(glfwGetVideoModes, arginfo_glfwGetVideoModes)
 	ZEND_FE(glfwGetVideoMode, arginfo_glfwGetVideoMode)
@@ -542,6 +706,8 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(glfwSetWindowMonitor, arginfo_glfwSetWindowMonitor)
 	ZEND_FE(glfwGetWindowAttrib, arginfo_glfwGetWindowAttrib)
 	ZEND_FE(glfwSetWindowAttrib, arginfo_glfwSetWindowAttrib)
+	ZEND_FE(glfwSetWindowUserPointer, arginfo_glfwSetWindowUserPointer)
+	ZEND_FE(glfwGetWindowUserPointer, arginfo_glfwGetWindowUserPointer)
 	ZEND_FE(glfwSetWindowPosCallback, arginfo_glfwSetWindowPosCallback)
 	ZEND_FE(glfwSetWindowSizeCallback, arginfo_glfwSetWindowSizeCallback)
 	ZEND_FE(glfwSetWindowCloseCallback, arginfo_glfwSetWindowCloseCallback)
@@ -553,13 +719,40 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(glfwSetWindowContentScaleCallback, arginfo_glfwSetWindowContentScaleCallback)
 	ZEND_FE(glfwSetKeyCallback, arginfo_glfwSetKeyCallback)
 	ZEND_FE(glfwSetCharCallback, arginfo_glfwSetCharCallback)
+	ZEND_FE(glfwSetCharModsCallback, arginfo_glfwSetCharModsCallback)
 	ZEND_FE(glfwSetMouseButtonCallback, arginfo_glfwSetMouseButtonCallback)
 	ZEND_FE(glfwSetCursorPosCallback, arginfo_glfwSetCursorPosCallback)
 	ZEND_FE(glfwSetCursorEnterCallback, arginfo_glfwSetCursorEnterCallback)
 	ZEND_FE(glfwSetScrollCallback, arginfo_glfwSetScrollCallback)
+	ZEND_FE(glfwSetDropCallback, arginfo_glfwSetDropCallback)
+	ZEND_FE(glfwGetInputMode, arginfo_glfwGetInputMode)
+	ZEND_FE(glfwSetInputMode, arginfo_glfwSetInputMode)
+	ZEND_FE(glfwRawMouseMotionSupported, arginfo_glfwRawMouseMotionSupported)
 	ZEND_FE(glfwGetKeyName, arginfo_glfwGetKeyName)
+	ZEND_FE(glfwGetKeyScancode, arginfo_glfwGetKeyScancode)
 	ZEND_FE(glfwGetCursorPos, arginfo_glfwGetCursorPos)
+	ZEND_FE(glfwSetCursorPos, arginfo_glfwSetCursorPos)
 	ZEND_FE(glfwGetKey, arginfo_glfwGetKey)
+	ZEND_FE(glfwGetMouseButton, arginfo_glfwGetMouseButton)
+	ZEND_FE(glfwCreateCursor, arginfo_glfwCreateCursor)
+	ZEND_FE(glfwCreateStandardCursor, arginfo_glfwCreateStandardCursor)
+	ZEND_FE(glfwDestroyCursor, arginfo_glfwDestroyCursor)
+	ZEND_FE(glfwSetCursor, arginfo_glfwSetCursor)
+	ZEND_FE(glfwJoystickPresent, arginfo_glfwJoystickPresent)
+	ZEND_FE(glfwGetJoystickAxes, arginfo_glfwGetJoystickAxes)
+	ZEND_FE(glfwGetJoystickButtons, arginfo_glfwGetJoystickButtons)
+	ZEND_FE(glfwGetJoystickHats, arginfo_glfwGetJoystickHats)
+	ZEND_FE(glfwGetJoystickName, arginfo_glfwGetJoystickName)
+	ZEND_FE(glfwGetJoystickGUID, arginfo_glfwGetJoystickGUID)
+	ZEND_FE(glfwSetJoystickUserPointer, arginfo_glfwSetJoystickUserPointer)
+	ZEND_FE(glfwGetJoystickUserPointer, arginfo_glfwGetJoystickUserPointer)
+	ZEND_FE(glfwJoystickIsGamepad, arginfo_glfwJoystickIsGamepad)
+	ZEND_FE(glfwSetJoystickCallback, arginfo_glfwSetJoystickCallback)
+	ZEND_FE(glfwUpdateGamepadMappings, arginfo_glfwUpdateGamepadMappings)
+	ZEND_FE(glfwGetGamepadName, arginfo_glfwGetGamepadName)
+	ZEND_FE(glfwGetGamepadState, arginfo_glfwGetGamepadState)
+	ZEND_FE(glfwSetClipboardString, arginfo_glfwSetClipboardString)
+	ZEND_FE(glfwGetClipboardString, arginfo_glfwGetClipboardString)
 	ZEND_FE(glfwPollEvents, arginfo_glfwPollEvents)
 	ZEND_FE(glfwWaitEvents, arginfo_glfwWaitEvents)
 	ZEND_FE(glfwWaitEventsTimeout, arginfo_glfwWaitEventsTimeout)
@@ -597,6 +790,13 @@ static const zend_function_entry class_GLFWmonitor_methods[] = {
 	ZEND_FE_END
 };
 
+static const zend_function_entry class_GLFWcursor_methods[] = {
+	ZEND_ME(GLFWcursor, __construct, arginfo_class_GLFWcursor___construct, ZEND_ACC_PRIVATE)
+	ZEND_ME(GLFWcursor, pointer, arginfo_class_GLFWcursor_pointer, ZEND_ACC_PUBLIC)
+	ZEND_ME(GLFWcursor, fromPointer, arginfo_class_GLFWcursor_fromPointer, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
+	ZEND_FE_END
+};
+
 static const zend_function_entry class_GLFWgammaramp_methods[] = {
 	ZEND_ME(GLFWgammaramp, __construct, arginfo_class_GLFWgammaramp___construct, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
@@ -626,6 +826,7 @@ static void register_glfw3_symbols(int module_number)
 	REGISTER_LONG_CONSTANT("GLFW_PLATFORM_ERROR", GLFW_PLATFORM_ERROR, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_FORMAT_UNAVAILABLE", GLFW_FORMAT_UNAVAILABLE, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_NO_WINDOW_CONTEXT", GLFW_NO_WINDOW_CONTEXT, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_CURSOR_UNAVAILABLE", GLFW_CURSOR_UNAVAILABLE, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_FEATURE_UNAVAILABLE", GLFW_FEATURE_UNAVAILABLE, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_FEATURE_UNIMPLEMENTED", GLFW_FEATURE_UNIMPLEMENTED, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_PLATFORM_UNAVAILABLE", GLFW_PLATFORM_UNAVAILABLE, CONST_PERSISTENT);
@@ -691,6 +892,15 @@ static void register_glfw3_symbols(int module_number)
 	REGISTER_LONG_CONSTANT("GLFW_OPENGL_ANY_PROFILE", GLFW_OPENGL_ANY_PROFILE, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_OPENGL_CORE_PROFILE", GLFW_OPENGL_CORE_PROFILE, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_OPENGL_COMPAT_PROFILE", GLFW_OPENGL_COMPAT_PROFILE, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_CURSOR", GLFW_CURSOR, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_STICKY_KEYS", GLFW_STICKY_KEYS, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_STICKY_MOUSE_BUTTONS", GLFW_STICKY_MOUSE_BUTTONS, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_LOCK_KEY_MODS", GLFW_LOCK_KEY_MODS, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_RAW_MOUSE_MOTION", GLFW_RAW_MOUSE_MOTION, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_CURSOR_NORMAL", GLFW_CURSOR_NORMAL, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_CURSOR_HIDDEN", GLFW_CURSOR_HIDDEN, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_CURSOR_DISABLED", GLFW_CURSOR_DISABLED, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_CURSOR_CAPTURED", GLFW_CURSOR_CAPTURED, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_ANY_RELEASE_BEHAVIOR", GLFW_ANY_RELEASE_BEHAVIOR, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_RELEASE_BEHAVIOR_FLUSH", GLFW_RELEASE_BEHAVIOR_FLUSH, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_RELEASE_BEHAVIOR_NONE", GLFW_RELEASE_BEHAVIOR_NONE, CONST_PERSISTENT);
@@ -707,6 +917,19 @@ static void register_glfw3_symbols(int module_number)
 	REGISTER_LONG_CONSTANT("GLFW_WAYLAND_PREFER_LIBDECOR", GLFW_WAYLAND_PREFER_LIBDECOR, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_WAYLAND_DISABLE_LIBDECOR", GLFW_WAYLAND_DISABLE_LIBDECOR, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_ANY_POSITION", GLFW_ANY_POSITION, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_ARROW_CURSOR", GLFW_ARROW_CURSOR, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_IBEAM_CURSOR", GLFW_IBEAM_CURSOR, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_CROSSHAIR_CURSOR", GLFW_CROSSHAIR_CURSOR, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_POINTING_HAND_CURSOR", GLFW_POINTING_HAND_CURSOR, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_RESIZE_EW_CURSOR", GLFW_RESIZE_EW_CURSOR, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_RESIZE_NS_CURSOR", GLFW_RESIZE_NS_CURSOR, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_RESIZE_NWSE_CURSOR", GLFW_RESIZE_NWSE_CURSOR, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_RESIZE_NESW_CURSOR", GLFW_RESIZE_NESW_CURSOR, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_RESIZE_ALL_CURSOR", GLFW_RESIZE_ALL_CURSOR, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_NOT_ALLOWED_CURSOR", GLFW_NOT_ALLOWED_CURSOR, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_HRESIZE_CURSOR", GLFW_HRESIZE_CURSOR, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_VRESIZE_CURSOR", GLFW_VRESIZE_CURSOR, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_HAND_CURSOR", GLFW_HAND_CURSOR, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_ANGLE_PLATFORM_TYPE", GLFW_ANGLE_PLATFORM_TYPE, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_PLATFORM", GLFW_PLATFORM, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_COCOA_CHDIR_RESOURCES", GLFW_COCOA_CHDIR_RESOURCES, CONST_PERSISTENT);
@@ -721,9 +944,19 @@ static void register_glfw3_symbols(int module_number)
 	REGISTER_LONG_CONSTANT("GLFW_PLATFORM_NULL", GLFW_PLATFORM_NULL, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_CONNECTED", GLFW_CONNECTED, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_DISCONNECTED", GLFW_DISCONNECTED, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_HAT_BUTTONS", GLFW_JOYSTICK_HAT_BUTTONS, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_RELEASE", GLFW_RELEASE, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_PRESS", GLFW_PRESS, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_REPEAT", GLFW_REPEAT, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_HAT_CENTERED", GLFW_HAT_CENTERED, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_HAT_UP", GLFW_HAT_UP, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_HAT_RIGHT", GLFW_HAT_RIGHT, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_HAT_DOWN", GLFW_HAT_DOWN, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_HAT_LEFT", GLFW_HAT_LEFT, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_HAT_RIGHT_UP", GLFW_HAT_RIGHT_UP, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_HAT_RIGHT_DOWN", GLFW_HAT_RIGHT_DOWN, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_HAT_LEFT_UP", GLFW_HAT_LEFT_UP, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_HAT_LEFT_DOWN", GLFW_HAT_LEFT_DOWN, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_KEY_UNKNOWN", GLFW_KEY_UNKNOWN, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_KEY_SPACE", GLFW_KEY_SPACE, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_KEY_APOSTROPHE", GLFW_KEY_APOSTROPHE, CONST_PERSISTENT);
@@ -850,6 +1083,8 @@ static void register_glfw3_symbols(int module_number)
 	REGISTER_LONG_CONSTANT("GLFW_MOD_CONTROL", GLFW_MOD_CONTROL, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_MOD_ALT", GLFW_MOD_ALT, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_MOD_SUPER", GLFW_MOD_SUPER, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_MOD_CAPS_LOCK", GLFW_MOD_CAPS_LOCK, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_MOD_NUM_LOCK", GLFW_MOD_NUM_LOCK, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_MOUSE_BUTTON_1", GLFW_MOUSE_BUTTON_1, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_MOUSE_BUTTON_2", GLFW_MOUSE_BUTTON_2, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_MOUSE_BUTTON_3", GLFW_MOUSE_BUTTON_3, CONST_PERSISTENT);
@@ -858,6 +1093,54 @@ static void register_glfw3_symbols(int module_number)
 	REGISTER_LONG_CONSTANT("GLFW_MOUSE_BUTTON_6", GLFW_MOUSE_BUTTON_6, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_MOUSE_BUTTON_7", GLFW_MOUSE_BUTTON_7, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("GLFW_MOUSE_BUTTON_8", GLFW_MOUSE_BUTTON_8, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_MOUSE_BUTTON_LAST", GLFW_MOUSE_BUTTON_LAST, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_MOUSE_BUTTON_LEFT", GLFW_MOUSE_BUTTON_LEFT, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_MOUSE_BUTTON_RIGHT", GLFW_MOUSE_BUTTON_RIGHT, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_MOUSE_BUTTON_MIDDLE", GLFW_MOUSE_BUTTON_MIDDLE, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_1", GLFW_JOYSTICK_1, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_2", GLFW_JOYSTICK_2, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_3", GLFW_JOYSTICK_3, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_4", GLFW_JOYSTICK_4, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_5", GLFW_JOYSTICK_5, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_6", GLFW_JOYSTICK_6, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_7", GLFW_JOYSTICK_7, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_8", GLFW_JOYSTICK_8, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_9", GLFW_JOYSTICK_9, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_10", GLFW_JOYSTICK_10, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_11", GLFW_JOYSTICK_11, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_12", GLFW_JOYSTICK_12, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_13", GLFW_JOYSTICK_13, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_14", GLFW_JOYSTICK_14, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_15", GLFW_JOYSTICK_15, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_16", GLFW_JOYSTICK_16, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_JOYSTICK_LAST", GLFW_JOYSTICK_LAST, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_A", GLFW_GAMEPAD_BUTTON_A, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_B", GLFW_GAMEPAD_BUTTON_B, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_X", GLFW_GAMEPAD_BUTTON_X, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_Y", GLFW_GAMEPAD_BUTTON_Y, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_LEFT_BUMPER", GLFW_GAMEPAD_BUTTON_LEFT_BUMPER, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER", GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_BACK", GLFW_GAMEPAD_BUTTON_BACK, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_START", GLFW_GAMEPAD_BUTTON_START, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_GUIDE", GLFW_GAMEPAD_BUTTON_GUIDE, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_LEFT_THUMB", GLFW_GAMEPAD_BUTTON_LEFT_THUMB, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_RIGHT_THUMB", GLFW_GAMEPAD_BUTTON_RIGHT_THUMB, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_DPAD_UP", GLFW_GAMEPAD_BUTTON_DPAD_UP, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_DPAD_RIGHT", GLFW_GAMEPAD_BUTTON_DPAD_RIGHT, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_DPAD_DOWN", GLFW_GAMEPAD_BUTTON_DPAD_DOWN, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_DPAD_LEFT", GLFW_GAMEPAD_BUTTON_DPAD_LEFT, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_LAST", GLFW_GAMEPAD_BUTTON_LAST, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_CROSS", GLFW_GAMEPAD_BUTTON_CROSS, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_CIRCLE", GLFW_GAMEPAD_BUTTON_CIRCLE, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_SQUARE", GLFW_GAMEPAD_BUTTON_SQUARE, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_BUTTON_TRIANGLE", GLFW_GAMEPAD_BUTTON_TRIANGLE, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_AXIS_LEFT_X", GLFW_GAMEPAD_AXIS_LEFT_X, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_AXIS_LEFT_Y", GLFW_GAMEPAD_AXIS_LEFT_Y, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_AXIS_RIGHT_X", GLFW_GAMEPAD_AXIS_RIGHT_X, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_AXIS_RIGHT_Y", GLFW_GAMEPAD_AXIS_RIGHT_Y, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_AXIS_LEFT_TRIGGER", GLFW_GAMEPAD_AXIS_LEFT_TRIGGER, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER", GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("GLFW_GAMEPAD_AXIS_LAST", GLFW_GAMEPAD_AXIS_LAST, CONST_PERSISTENT);
 }
 
 static zend_class_entry *register_class_GLFWwindow(void)
@@ -875,6 +1158,16 @@ static zend_class_entry *register_class_GLFWmonitor(void)
 	zend_class_entry ce, *class_entry;
 
 	INIT_CLASS_ENTRY(ce, "GLFWmonitor", class_GLFWmonitor_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_GLFWcursor(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "GLFWcursor", class_GLFWcursor_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
 
 	return class_entry;
@@ -978,6 +1271,62 @@ static zend_class_entry *register_class_GLFWimage(void)
 	zend_string *property_pixels_name = zend_string_init("pixels", sizeof("pixels") - 1, 1);
 	zend_declare_typed_property(class_entry, property_pixels_name, &property_pixels_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING));
 	zend_string_release(property_pixels_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_GLFWgamepadstate(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "GLFWgamepadstate", NULL);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_buttons_default_value;
+	ZVAL_EMPTY_ARRAY(&property_buttons_default_value);
+	zend_string *property_buttons_name = zend_string_init("buttons", sizeof("buttons") - 1, 1);
+	zend_declare_typed_property(class_entry, property_buttons_name, &property_buttons_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY));
+	zend_string_release(property_buttons_name);
+
+	zval property_axes_default_value;
+	ZVAL_EMPTY_ARRAY(&property_axes_default_value);
+	zend_string *property_axes_name = zend_string_init("axes", sizeof("axes") - 1, 1);
+	zend_declare_typed_property(class_entry, property_axes_name, &property_axes_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY));
+	zend_string_release(property_axes_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_GLFWallocator(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "GLFWallocator", NULL);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_allocate_default_value;
+	ZVAL_LONG(&property_allocate_default_value, 0);
+	zend_string *property_allocate_name = zend_string_init("allocate", sizeof("allocate") - 1, 1);
+	zend_declare_typed_property(class_entry, property_allocate_name, &property_allocate_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_allocate_name);
+
+	zval property_reallocate_default_value;
+	ZVAL_LONG(&property_reallocate_default_value, 0);
+	zend_string *property_reallocate_name = zend_string_init("reallocate", sizeof("reallocate") - 1, 1);
+	zend_declare_typed_property(class_entry, property_reallocate_name, &property_reallocate_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_reallocate_name);
+
+	zval property_deallocate_default_value;
+	ZVAL_LONG(&property_deallocate_default_value, 0);
+	zend_string *property_deallocate_name = zend_string_init("deallocate", sizeof("deallocate") - 1, 1);
+	zend_declare_typed_property(class_entry, property_deallocate_name, &property_deallocate_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_deallocate_name);
+
+	zval property_user_default_value;
+	ZVAL_LONG(&property_user_default_value, 0);
+	zend_string *property_user_name = zend_string_init("user", sizeof("user") - 1, 1);
+	zend_declare_typed_property(class_entry, property_user_name, &property_user_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_user_name);
 
 	return class_entry;
 }

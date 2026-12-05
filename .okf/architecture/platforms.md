@@ -19,6 +19,7 @@ sources:
 * Size set by the program: applied, not called back. Compositor-set sizes (maximize) call back size + framebuffer.
 * Leaving full screen: compositor picks the windowed size. Frame size reads 0 (compositor decorates).
 * Focus: compositor gives it on user input; `glfwFocusWindow` raises no error but may not focus.
+* Clipboard: GLFW reads it only from the selection offer the compositor sends the focused client (GLFW 3.4 `wl_window.c`); without focus `glfwGetClipboardString` → null + `GLFW_FORMAT_UNAVAILABLE`. The X11 PRIMARY selection calls → `GLFW_PLATFORM_UNAVAILABLE`. Both asserted by the suite (`InputPollingTest`, `NativeTest`).
 * GL: default context GL 3.1 over EGL (V3D); 3.3+ refused. `glfwGetProcAddress` may answer a stub for unknown names.
 * libdecor GTK 3 plugin + GTK 4 (ext-gtk) in one process → deadlock in `glfwShowWindow` (GTK 3 type init). Mitigation: `glfwInitHint(GLFW_WAYLAND_LIBDECOR, GLFW_WAYLAND_DISABLE_LIBDECOR)` before init, or no ext-gtk in that process.
 

@@ -46,10 +46,12 @@ enum {
 	GLFW_CB_CONTENT_SCALE,
 	GLFW_CB_KEY,
 	GLFW_CB_CHAR,
+	GLFW_CB_CHAR_MODS,
 	GLFW_CB_MOUSE_BUTTON,
 	GLFW_CB_CURSOR_POS,
 	GLFW_CB_CURSOR_ENTER,
 	GLFW_CB_SCROLL,
+	GLFW_CB_DROP,
 	GLFW_CB_COUNT
 };
 
@@ -62,6 +64,7 @@ ZEND_BEGIN_MODULE_GLOBALS(glfw)
 	HashTable window_callbacks;      /* GLFWwindow* => glfw_window_callbacks* */
 	zval error_callback;             /* UNDEF when none */
 	zval monitor_callback;           /* UNDEF when none */
+	zval joystick_callback;          /* UNDEF when none */
 ZEND_END_MODULE_GLOBALS(glfw)
 
 ZEND_EXTERN_MODULE_GLOBALS(glfw)
@@ -79,9 +82,12 @@ static zend_always_inline glfw_handle *glfw_handle_from(zend_object *obj)
 
 extern zend_class_entry *glfw_ce_GLFWwindow;
 extern zend_class_entry *glfw_ce_GLFWmonitor;
+extern zend_class_entry *glfw_ce_GLFWcursor;
 extern zend_class_entry *glfw_ce_GLFWvidmode;
 extern zend_class_entry *glfw_ce_GLFWgammaramp;
 extern zend_class_entry *glfw_ce_GLFWimage;
+extern zend_class_entry *glfw_ce_GLFWgamepadstate;
+extern zend_class_entry *glfw_ce_GLFWallocator;
 
 /* The PHP object holding ptr, or a new one of class ce. NULL ptr → null. */
 void glfw_box(zval *rv, void *ptr, zend_class_entry *ce);
@@ -128,10 +134,14 @@ bool glfw_probe_off(const char *id);
 bool glfw_list_count(zend_long given, uint32_t length, uint32_t count_arg, uint32_t list_arg);
 
 /* pointer() and fromPointer() for a handle class: the address as is, 0 once released; fromPointer(0) is null. */
-#define GLFW_POINTER_METHODS(cls) \
+#define GLFW_ADDRESS_METHODS(cls) \
 	ZEND_METHOD(cls, pointer) { ZEND_PARSE_PARAMETERS_NONE(); RETURN_LONG((zend_long) (uintptr_t) glfw_handle_from(Z_OBJ_P(ZEND_THIS))->ptr); } \
 	ZEND_METHOD(cls, fromPointer) { zend_long p; ZEND_PARSE_PARAMETERS_START(1, 1) Z_PARAM_LONG(p) ZEND_PARSE_PARAMETERS_END(); \
-		glfw_box(return_value, (void *) (uintptr_t) p, zend_get_called_scope(execute_data)); } \
+		glfw_box(return_value, (void *) (uintptr_t) p, zend_get_called_scope(execute_data)); }
+
+/* The address methods, and a private constructor that refuses to make a handle with no pointer. */
+#define GLFW_POINTER_METHODS(cls) \
+	GLFW_ADDRESS_METHODS(cls) \
 	ZEND_METHOD(cls, __construct) { ZEND_PARSE_PARAMETERS_NONE(); zend_throw_error(NULL, "%s cannot be constructed", #cls); RETURN_THROWS(); }
 
 /* A window parameter's live pointer, or RETURN_THROWS. */

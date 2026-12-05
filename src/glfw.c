@@ -1,8 +1,8 @@
 /*
  * glfw: 1:1 bindings of GLFW 3.4 for staged windows: init, monitors and video modes, windows and
- * their hints, attributes and callbacks, events, contexts, Vulkan surfaces and native handles.
- * Input (keys, mouse, joysticks, cursors) is not bound. Handles and constants keep their C names;
- * dropping the last PHP reference does not destroy the native object.
+ * their hints, attributes and callbacks, input (keys, mouse, cursors, joysticks, gamepads,
+ * clipboard), events, contexts, Vulkan surfaces and native handles. Handles and constants keep
+ * their C names; dropping the last PHP reference does not destroy the native object.
  */
 
 #include "runtime.h"
@@ -19,6 +19,7 @@ static PHP_GINIT_FUNCTION(glfw)
 	zend_hash_init(&glfw_globals->window_callbacks, 8, NULL, NULL, 1);
 	ZVAL_UNDEF(&glfw_globals->error_callback);
 	ZVAL_UNDEF(&glfw_globals->monitor_callback);
+	ZVAL_UNDEF(&glfw_globals->joystick_callback);
 }
 
 static PHP_GSHUTDOWN_FUNCTION(glfw)
@@ -61,6 +62,11 @@ PHP_RSHUTDOWN_FUNCTION(glfw)
 		glfwSetMonitorCallback(NULL);
 		zval_ptr_dtor(&GLFW_G(monitor_callback));
 		ZVAL_UNDEF(&GLFW_G(monitor_callback));
+	}
+	if (Z_TYPE(GLFW_G(joystick_callback)) != IS_UNDEF) {
+		glfwSetJoystickCallback(NULL);
+		zval_ptr_dtor(&GLFW_G(joystick_callback));
+		ZVAL_UNDEF(&GLFW_G(joystick_callback));
 	}
 	glfw_callbacks_drop_all(true);
 
