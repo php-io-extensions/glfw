@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 780f378b0baa1e80f09e7aaf3aef8eb9bdbed013 */
+ * Stub hash: 09d67da91441777fda71fbd8caf6831db9a4f652 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwInit, 0, 0, IS_LONG, 0)
 ZEND_END_ARG_INFO()
@@ -428,9 +428,10 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwSetTime, 0, 1, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, time, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
 
-#define arginfo_glfwGetTimerValue arginfo_glfwInit
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_glfwGetTimerValue, 0, 0, MAY_BE_LONG|MAY_BE_STRING)
+ZEND_END_ARG_INFO()
 
-#define arginfo_glfwGetTimerFrequency arginfo_glfwInit
+#define arginfo_glfwGetTimerFrequency arginfo_glfwGetTimerValue
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwMakeContextCurrent, 0, 1, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(0, window, GLFWwindow, 1)
@@ -476,7 +477,7 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_glfwCreateWindowSurface, 0, 4, I
 	ZEND_ARG_TYPE_INFO(0, instance, IS_LONG, 0)
 	ZEND_ARG_OBJ_INFO(0, window, GLFWwindow, 0)
 	ZEND_ARG_TYPE_INFO(0, allocator, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(1, surface, IS_LONG, 1)
+	ZEND_ARG_TYPE_MASK(1, surface, MAY_BE_LONG|MAY_BE_STRING|MAY_BE_NULL, NULL)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_GLFWwindow___construct, 0, 0, 0)

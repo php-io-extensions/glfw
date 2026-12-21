@@ -10,7 +10,7 @@ it('makes the window\'s context current, and none', function (): void {
     glfwMakeContextCurrent($window);
     expect(glfwGetCurrentContext())->toBe($window)
         ->and(glfwGetWindowAttrib($window, GLFW_CLIENT_API))->toBe(GLFW_OPENGL_API)
-        ->and(glfwGetWindowAttrib($window, GLFW_CONTEXT_VERSION_MAJOR))->toBe(PHP_OS_FAMILY === 'Darwin' ? 4 : 3);
+        ->and(glfwGetWindowAttrib($window, GLFW_CONTEXT_VERSION_MAJOR))->toBeGreaterThanOrEqual(PHP_OS_FAMILY === 'Darwin' ? 4 : 3);
 
     glfwMakeContextCurrent(null);
     expect(glfwGetCurrentContext())->toBeNull();
@@ -44,7 +44,7 @@ it('finds GL functions and extensions through the current context', function ():
     glfwMakeContextCurrent(null);
 
     // NSGL looks names up and answers 0 for an unknown one; EGL may answer a dispatch stub for any name.
-    expect($found)->toBeGreaterThan(0)
+    expect($found)->not->toBe(0)
         ->and($extension)->toBe(GLFW_FALSE);
     if (PHP_OS_FAMILY === 'Darwin') {
         expect($missing)->toBe(0);

@@ -3,19 +3,28 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/php-io-extensions/glfw/ci.yml?style=flat-square&label=CI)](https://github.com/php-io-extensions/glfw/actions/workflows/ci.yml)
 [![GLFW API](https://img.shields.io/badge/GLFW_API-97.3%25_%28145%2F149%29-blue?style=flat-square)](SUPPORT.md)
 
-1:1 PHP bindings of GLFW 3.4: initialization, allocator and errors, monitors, video modes and gamma, windows with their hints, attributes and callbacks, input (keys, mouse, cursors, input modes, joysticks, gamepads, clipboard), events and time, OpenGL contexts, Vulkan surfaces, and native handles. Version 0.11.1. Linux and macOS.
+1:1 PHP bindings of GLFW 3.4: initialization, allocator and errors, monitors, video modes and gamma, windows with their hints, attributes and callbacks, input (keys, mouse, cursors, input modes, joysticks, gamepads, clipboard), events and time, OpenGL contexts, Vulkan surfaces, and native handles. Version 0.12.0. Linux and macOS.
 
 Every function GLFW 3.4 exports on Linux and macOS is bound. The four it builds for Windows only (`glfwGetWin32Window`, `glfwGetWin32Adapter`, `glfwGetWin32Monitor`, `glfwGetWGLContext`) are not. Function and constant names are the C names. A handle is one PHP object per native pointer. Dropping the last PHP reference does not destroy the native object.
 
 ## Requirements
 
 - GLFW 3.4 or newer. Debian trixie and Raspberry Pi OS ship it as `libglfw3-dev`; Ubuntu 24.04 ships GLFW 3.3.10 and needs a GLFW 3.4 of its own on the pkg-config path, which the Debian installer then builds against.
-- PHP 8.4, NTS or ZTS
+- PHP 8.4 or newer, NTS or ZTS
 - macOS: `brew install glfw`
 - Debian trixie and Raspberry Pi OS: `apt install libglfw3-dev`
 No Vulkan, X11, Wayland, GLX or EGL headers are needed to build: the extension declares the few Vulkan types and native-access functions it uses with ABI-identical types.
 
 ## Install
+
+With the [APT repository](https://github.com/php-io-extensions/apt#install) or [Homebrew tap](https://github.com/php-io-extensions/homebrew-tap#install) configured, choose the package for your PHP. Both package managers install the shared GLFW library with the extension.
+
+```bash
+sudo apt install php8.4-glfw
+brew install php-io-extensions/tap/php8.4-glfw
+```
+
+For thread-safe PHP use `php8.4-zts-glfw`. Replace `8.4` with `8.5` or `8.6` for those series.
 
 Through PIE:
 
@@ -40,7 +49,8 @@ Bindings are the C API with these translations:
 - A `GLFWwindow *`, `GLFWmonitor *` or `GLFWcursor *` is a `GLFWwindow`, `GLFWmonitor` or `GLFWcursor` handle; `NULL` is `null`.
 - A `const GLFWvidmode *` GLFW returns is a copied `GLFWvidmode`. A list GLFW returns or hands a callback with a count (`glfwGetMonitors`, `glfwGetVideoModes`, `glfwGetRequiredInstanceExtensions`, `glfwGetJoystickAxes`, `glfwGetJoystickButtons`, `glfwGetJoystickHats`, the drop callback's paths) is a PHP list.
 - `GLFWgammaramp` holds three lists of 16-bit ints, one length (the C struct's `size`). `GLFWimage` holds RGBA8 pixels as a string of 4 × width × height bytes; `glfwCreateCursor($image, $xhot, $yhot)` takes one, and `glfwSetWindowIcon($window, $count, $images)` takes a list of them and its C count. `GLFWallocator` holds the addresses of three C allocation functions and their user data.
-- A function address, a user pointer, a Vulkan handle, or a native handle is an `int`.
+- Addresses and native handles are PHP integers. On 32-bit PHP, a negative address retains all 32 bits. Check for zero to detect a null pointer.
+- `glfwGetTimerValue()` and `glfwGetTimerFrequency()` return a decimal string when the unsigned count exceeds `PHP_INT_MAX`.
 - A callback is a PHP callable or `null`, called directly from GLFW with the C arguments, a `GLFWwindow` first. A `glfwSet*Callback` returns the callable it replaces, or `null`.
 - A C `int` is an `int`, `GLFW_TRUE`/`GLFW_FALSE` included (`glfwInit`, `glfwWindowShouldClose`, focus callbacks). An int argument converts to C `int` as C converts it.
 - `pointer()` is the address, 0 once the window or cursor is destroyed or the monitor disconnected; `fromPointer(0)` is `null`.
@@ -89,7 +99,9 @@ An OpenGL window turns vsync off and on with `glfwSwapInterval(0)` and `glfwSwap
 
 ## Vulkan
 
-Instances, physical devices and surfaces are their handle values as ints, so ext-vulkan's handles pass through `pointer()` and `fromPointer()`:
+On 32-bit PHP, Vulkan surfaces still occupy 64 bits. A surface above `PHP_INT_MAX` is returned as a decimal string. Casting it to an integer loses bits.
+
+On 64-bit PHP, pass handles between GLFW and ext-vulkan using `pointer()` and `fromPointer()` as follows.
 
 ```php
 $result = glfwCreateWindowSurface($instance->pointer(), $window, 0, $surface);
@@ -125,9 +137,14 @@ php84 scripts/support.php --check   # exits 1 when either is stale
 
 ## Tests
 
+The Pest 5 suite needs a display, the loaded extension, `pkg-config` and GLFW development headers. Crash probes are excluded from the normal suite.
+
 ```bash
 composer install
-php -d memory_limit=128M vendor/bin/pest
+php -d memory_limit=512M vendor/bin/pest
+
+# Headless Linux
+xvfb-run -a -s "-screen 0 1280x1024x24 -noreset" php -d memory_limit=512M vendor/bin/pest
 ```
 
 On a Linux desktop session over SSH, export `WAYLAND_DISPLAY`, `DISPLAY` and `XDG_RUNTIME_DIR` first.

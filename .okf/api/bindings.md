@@ -17,7 +17,7 @@ sources:
 
 # Overview
 
-Stubs = declaration; `tests/SurfaceTest.php` fails when a stub function, constant or class is missing from the build (native functions counted on their platform only).[^stubs] Names = C names. Translations: out-param → by-ref, a struct GLFW fills too; counted list GLFW returns or hands a callback → PHP list; address/user pointer/Vulkan/native handle → `int`; C `int` → `int` (GLFW_TRUE/FALSE included), converted as C converts; set-callback → returns the previous callable. Refusals: only the sites in `bindings.json` (released handle, icon and cursor pixels, icon count, joystick ID of the user pointer), each with a probe in `tests/Probes`.
+Stubs = declaration; `tests/SurfaceTest.php` fails when a stub function, constant or class is missing from the build (native functions counted on their platform only).[^stubs] Names = C names. Translations: out-param → by-ref, a struct GLFW fills too; counted list GLFW returns or hands a callback → PHP list; address/user pointer/native handle → signed `int` retaining the address bits. Unsigned timer values and 32-bit PHP’s Vulkan surface output use decimal strings above `PHP_INT_MAX`; C `int` → `int` (GLFW_TRUE/FALSE included), converted as C converts; set-callback → returns the previous callable. Refusals: only the sites in `bindings.json` (released handle, icon and cursor pixels, icon count, joystick ID of the user pointer), each with a probe in `tests/Probes`.
 
 | Group | Functions |
 |---|---|

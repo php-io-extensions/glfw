@@ -5,6 +5,7 @@
 # include "config.h"
 #endif
 
+#include <stddef.h>
 #include <stdint.h>
 #include "php.h"
 #include "zend_exceptions.h"
@@ -77,7 +78,7 @@ typedef struct {
 
 static zend_always_inline glfw_handle *glfw_handle_from(zend_object *obj)
 {
-	return (glfw_handle *) ((char *) obj - XtOffsetOf(glfw_handle, std));
+	return (glfw_handle *) ((char *) obj - offsetof(glfw_handle, std));
 }
 
 extern zend_class_entry *glfw_ce_GLFWwindow;

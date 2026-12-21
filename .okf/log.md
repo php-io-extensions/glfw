@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-21
+
+* 0.12.0 adds tag dispatch to APT and Homebrew, PHP 8.6 compatibility and Pest 5. Image lengths use 64-bit arithmetic. Unsigned timer counts and Vulkan surface values retain their full width on armhf. The default suite avoids elapsed-time limits, desktop animations and crash probes.
+
 ## 2026-12-04
 
 * **The rest of the API**: 37 functions. `glfwInitAllocator`; the monitor and window user pointers; `glfwSetCharModsCallback`, `glfwSetDropCallback`; `glfwGetInputMode`, `glfwSetInputMode`, `glfwRawMouseMotionSupported`, `glfwGetKeyScancode`, `glfwSetCursorPos`, `glfwGetMouseButton`; cursors (`glfwCreateCursor`, `glfwCreateStandardCursor`, `glfwDestroyCursor`, `glfwSetCursor`); the 13 joystick and gamepad functions; the clipboard; the X11 PRIMARY selection on Linux; `glfwGetOSMesaColorBuffer`, `glfwGetOSMesaDepthBuffer` and `glfwGetOSMesaContext` on both platforms. Classes `GLFWcursor`, `GLFWgamepadstate`, `GLFWallocator`, and the 83 input, cursor, joystick, hat and gamepad constants of `glfw3.h`. `glfwTerminate` releases every cursor.

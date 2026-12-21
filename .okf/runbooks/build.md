@@ -19,7 +19,11 @@ sources:
 
 `./install-macos.sh` builds a disposable copy per PHP (default: Homebrew php@8.4 and php@8.4-zts), installs `glfw.so` into its extension_dir, ad-hoc signs it, writes `30-glfw.ini` unless an ini there already loads glfw.[^mac] Needs `brew install glfw` (pkg-config `glfw3 >= 3.4`).
 
-Tests: `composer install`, then `php84 -d memory_limit=128M vendor/bin/pest` (and `zhp`). The suite opens windows, goes full screen, minimizes and sets gamma (restored after).
+Run `composer install` and then `php84 -d memory_limit=512M vendor/bin/pest` on each PHP. Pest 5 opens windows and switches to full screen. Crash probes are excluded from the default suite.
+
+# Package builds
+
+Tags matching `v*` dispatch builds to both packaging repositories. Homebrew detects the linked GLFW keg. APT derives the runtime dependency from the library symbols and backports GLFW 3.4 on Noble. On headless Linux, run Pest under `xvfb-run -a -s "-screen 0 1280x1024x24 -noreset"` so X11 stays available across GLFW restarts.
 
 To test a build without installing it: copy the PHP's conf.d to a scratch dir, drop any glfw ini, add `extension=<build>/modules/glfw.so`, run with `PHP_INI_SCAN_DIR=<scratch>`.
 

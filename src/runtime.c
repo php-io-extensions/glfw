@@ -31,7 +31,7 @@ void glfw_handle_setup(zend_class_entry *ce)
 
 	if (!handlers_ready) {
 		memcpy(&glfw_handle_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
-		glfw_handle_handlers.offset = XtOffsetOf(glfw_handle, std);
+		glfw_handle_handlers.offset = offsetof(glfw_handle, std);
 		glfw_handle_handlers.free_obj = glfw_free_object;
 		glfw_handle_handlers.clone_obj = NULL;
 		handlers_ready = true;

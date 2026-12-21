@@ -11,7 +11,8 @@ it('reports the GLFW it runs on', function (): void {
     glfw();
     glfwGetVersion($major, $minor, $rev);
 
-    expect([$major, $minor])->toBe([3, 4])
+    expect($major)->toBe(3)
+        ->and($minor)->toBeGreaterThanOrEqual(4)
         ->and($rev)->toBeInt()
         ->and(glfwGetVersionString())->toStartWith("{$major}.{$minor}.{$rev}");
 });

@@ -1,4 +1,5 @@
 #include "runtime.h"
+#include <inttypes.h>
 #include "../stubs/glfw3_arginfo.h"
 
 zend_class_entry *glfw_ce_GLFWwindow;
@@ -689,7 +690,7 @@ static bool glfw_image_from(zend_object *obj, uint32_t arg_num, GLFWimage *image
 
 	image->width = (int) Z_LVAL_P(glfw_prop(obj, "width"));
 	image->height = (int) Z_LVAL_P(glfw_prop(obj, "height"));
-	size_t needed = image->width > 0 && image->height > 0 ? (size_t) image->width * (size_t) image->height * 4 : 0;
+	uint64_t needed = image->width > 0 && image->height > 0 ? (uint64_t) image->width * image->height * 4 : 0;
 	if (!GLFW_PROBE_OFF("glfw-icon-pixels-length") && Z_STRLEN_P(pixels) < needed) {
 		zend_argument_value_error(arg_num, "must hold pixels of at least 4 x width x height bytes"); /* binding:glfw-icon-pixels-length */
 		return false;
@@ -1542,16 +1543,26 @@ ZEND_FUNCTION(glfwSetTime)
 	glfwSetTime(time);
 }
 
+/* A nanosecond counter exceeds a signed 32-bit PHP int after just over two seconds. */
+static void glfw_uint64(zval *out, uint64_t value)
+{
+	if (value > ZEND_LONG_MAX) {
+		ZVAL_STR(out, strpprintf(0, "%" PRIu64, value));
+	} else {
+		ZVAL_LONG(out, (zend_long) value);
+	}
+}
+
 ZEND_FUNCTION(glfwGetTimerValue)
 {
 	ZEND_PARSE_PARAMETERS_NONE();
-	RETURN_LONG((zend_long) glfwGetTimerValue());
+	glfw_uint64(return_value, glfwGetTimerValue());
 }
 
 ZEND_FUNCTION(glfwGetTimerFrequency)
 {
 	ZEND_PARSE_PARAMETERS_NONE();
-	RETURN_LONG((zend_long) glfwGetTimerFrequency());
+	glfw_uint64(return_value, glfwGetTimerFrequency());
 }
 
 /* ---- Context -------------------------------------------------------------- */
@@ -1682,6 +1693,12 @@ ZEND_FUNCTION(glfwCreateWindowSurface)
 	VkSurfaceKHR surface = 0;
 	VkResult result = glfwCreateWindowSurface((VkInstance) (uintptr_t) instance, window,
 		(const VkAllocationCallbacks *) (uintptr_t) allocator, &surface);
+#if SIZEOF_ZEND_LONG == 4
+	zval handle;
+	glfw_uint64(&handle, surface);
+	ZEND_TRY_ASSIGN_REF_VALUE(surface_ref, &handle);
+#else
 	ZEND_TRY_ASSIGN_REF_LONG(surface_ref, (zend_long) (uintptr_t) surface);
+#endif
 	RETURN_LONG(result);
 }

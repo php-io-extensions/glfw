@@ -14,7 +14,7 @@ it('makes a cursor from an image and sets it on a window', function (): void {
     $cursor = glfwCreateCursor(new GLFWimage(16, 16, str_repeat("\xff\xff\xff\xff", 256)), 8, 8);
 
     expect($cursor)->toBeInstanceOf(GLFWcursor::class)
-        ->and($cursor->pointer())->toBeGreaterThan(0)
+        ->and($cursor->pointer())->not->toBe(0)
         ->and(GLFWcursor::fromPointer($cursor->pointer()))->toBe($cursor);
 
     glfwGetError();
@@ -34,7 +34,7 @@ it('reports a cursor image with no pixels through glfwGetError, not an exception
 });
 
 it('refuses cursor pixels shorter than 4 x width x height bytes', function (): void {
-    expect(fn () => glfwCreateCursor(new GLFWimage(16, 16, 'short'), 0, 0))
+    expect(fn () => glfwCreateCursor(new GLFWimage(32768, 32768, 'short'), 0, 0))
         ->toThrow(ValueError::class, 'glfwCreateCursor(): Argument #1 ($image) must hold pixels of at least 4 x width x height bytes');
 });
 

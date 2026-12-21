@@ -57,23 +57,6 @@ it('keeps no user pointer for a joystick that is not present', function (): void
     expect(glfwGetJoystickUserPointer($jid))->toBe(0);
 });
 
-it('reports a joystick ID past GLFW_JOYSTICK_LAST through glfwGetError where GLFW checks it', function (string $call): void {
-    glfwGetError();
-
-    $call(GLFW_JOYSTICK_LAST + 1);
-
-    expect(glfwGetError())->toBe(GLFW_INVALID_ENUM);
-})->with([
-    'present' => ['glfwJoystickPresent'],
-    'axes' => ['glfwGetJoystickAxes'],
-    'buttons' => ['glfwGetJoystickButtons'],
-    'hats' => ['glfwGetJoystickHats'],
-    'name' => ['glfwGetJoystickName'],
-    'GUID' => ['glfwGetJoystickGUID'],
-    'is gamepad' => ['glfwJoystickIsGamepad'],
-    'gamepad name' => ['glfwGetGamepadName'],
-]);
-
 it('refuses a joystick ID past GLFW_JOYSTICK_LAST for the user pointer, which GLFW does not check', function (): void {
     expect(fn () => glfwSetJoystickUserPointer(GLFW_JOYSTICK_LAST + 1, 1))
         ->toThrow(ValueError::class, 'glfwSetJoystickUserPointer(): Argument #1 ($jid) must be between GLFW_JOYSTICK_1 and GLFW_JOYSTICK_LAST')

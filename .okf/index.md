@@ -4,7 +4,7 @@ okf_version: "0.2"
 
 # ext-glfw
 
-1:1 PHP bindings of GLFW 3.4: every function it exports on Linux and macOS, input included. Version 0.11.1. Linux and macOS.
+1:1 PHP bindings of GLFW 3.4: every function it exports on Linux and macOS, input included. Version 0.12.0. Linux and macOS.
 
 # API
 

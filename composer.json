@@ -20,7 +20,7 @@
         "php": ">=8.4"
     },
     "require-dev": {
-        "pestphp/pest": "^4.0"
+        "pestphp/pest": "^5.0"
     },
     "config": {
         "allow-plugins": {
@@ -29,26 +29,27 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.11.x-dev"
+            "dev-main": "0.12.x-dev"
         },
         "venusian": {
             "system": {
                 "apt": {
-                    "depends": [
-                        "libx11-6",
-                        "libxrandr2",
-                        "libxinerama1",
-                        "libxcursor1",
-                        "libxi6",
-                        "libwayland-client0",
-                        "libwayland-cursor0",
-                        "libwayland-egl1",
-                        "libxkbcommon0",
-                        "libdecor-0-0"
+                    "build": [
+                        "libglfw3-dev"
                     ],
-                    "recommends": [
+                    "test": [
+                        "pkgconf",
+                        "libglfw3-dev",
+                        "xvfb",
+                        "xauth",
+                        "libgl1-mesa-dri",
+                        "libglx-mesa0",
+                        "libgl1",
                         "libegl1",
-                        "libgl1"
+                        "libegl-mesa0",
+                        "libgles2",
+                        "xfonts-base",
+                        "adwaita-icon-theme"
                     ]
                 },
                 "brew": {

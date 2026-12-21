@@ -6,6 +6,7 @@
     <testsuites>
         <testsuite name="glfw">
             <directory suffix="Test.php">./tests</directory>
+            <exclude>./tests/Probes</exclude>
         </testsuite>
     </testsuites>
 </phpunit>

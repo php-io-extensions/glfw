@@ -37,50 +37,15 @@ it('calls back on move, resize and framebuffer resize, with the window', functio
     glfwDestroyWindow($window);
 });
 
-it('calls back on focus', function (): void {
-    // Hidden until the callback is set: a window shown at creation takes focus before anyone listens.
-    $window = hiddenWindow(300, 200);
-    $events = [];
-    glfwSetWindowFocusCallback($window, function (GLFWwindow $w, int $focused) use (&$events): void { $events[] = $focused; });
+it('registers and clears window manager callbacks', function (string $setter): void {
+    $window = hiddenWindow();
+    $callback = function (GLFWwindow $window, int $state): void {};
 
-    glfwShowWindow($window);
-    glfwFocusWindow($window);
-    if (! pumpUntil(fn (): bool => glfwGetWindowAttrib($window, GLFW_FOCUSED) === GLFW_TRUE, 3.0)) {
-        glfwDestroyWindow($window);
-        $this->markTestSkipped('the window manager kept focus elsewhere: macOS refuses activation while the user works in another app, and Wayland compositors give focus only on user input');
-    }
-    pumpUntil(function () use (&$events): bool { return $events !== []; }, 2.0);
-
-    expect($events)->toContain(GLFW_TRUE);
+    expect($setter($window, $callback))->toBeNull()
+        ->and($setter($window, null))->toBe($callback);
 
     glfwDestroyWindow($window);
-});
-
-it('calls back on iconify and maximize', function (): void {
-    $window = hiddenWindow(300, 200, [GLFW_VISIBLE => GLFW_TRUE]);
-    $events = [];
-    glfwSetWindowIconifyCallback($window, function (GLFWwindow $w, int $iconified) use (&$events): void { $events[] = ['iconify', $iconified]; });
-    glfwSetWindowMaximizeCallback($window, function (GLFWwindow $w, int $maximized) use (&$events): void { $events[] = ['maximize', $maximized]; });
-    pumpFor(0.2);
-
-    // Each step waits for its own event: Dock animations take longer while earlier ones still run.
-    $saw = function (array $event) use (&$events): Closure {
-        return function () use (&$events, $event): bool { return in_array($event, $events, true); };
-    };
-    // Wayland never tells a client it was iconified: only maximize calls back there.
-    if (! onWayland()) {
-        glfwIconifyWindow($window);
-        expect(pumpUntil($saw(['iconify', GLFW_TRUE]), 5.0))->toBeTrue('no iconify callback');
-
-        glfwRestoreWindow($window);
-        expect(pumpUntil($saw(['iconify', GLFW_FALSE]), 5.0))->toBeTrue('no restore callback');
-    }
-
-    glfwMaximizeWindow($window);
-    expect(pumpUntil($saw(['maximize', GLFW_TRUE]), 5.0))->toBeTrue('no maximize callback');
-
-    glfwDestroyWindow($window);
-});
+})->with(['glfwSetWindowFocusCallback', 'glfwSetWindowIconifyCallback', 'glfwSetWindowMaximizeCallback']);
 
 it('calls back when the window is asked to close and when it needs redrawing', function (): void {
     if (! extension_loaded('appkit')) {

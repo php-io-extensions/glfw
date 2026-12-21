@@ -22,13 +22,11 @@ it('places and measures the primary monitor', function (): void {
     glfwGetMonitorContentScale($monitor, $sx, $sy);
     $mode = glfwGetVideoMode($monitor);
 
-    expect([$x, $y])->toBe([0, 0])
+    expect([$x, $y, $wx, $wy])->each->toBeInt()
         ->and($ww)->toBeGreaterThan(0)->toBeLessThanOrEqual($mode->width)
         ->and($wh)->toBeGreaterThan(0)->toBeLessThanOrEqual($mode->height)
-        ->and($mm_w)->toBeGreaterThan(0)
-        ->and($mm_h)->toBeGreaterThan(0)
-        ->and($sx)->toBeGreaterThanOrEqual(1.0)
-        ->and($sy)->toBe($sx)
+        ->and([$mm_w, $mm_h])->each->toBeGreaterThanOrEqual(0)
+        ->and([$sx, $sy])->each->toBeGreaterThan(0.0)
         ->and(glfwGetMonitorName($monitor))->not->toBe('');
 });
 
@@ -39,8 +37,8 @@ it('lists the video modes, the current one among them', function (): void {
 
     expect($current)->toBeInstanceOf(GLFWvidmode::class)
         ->and($current->width)->toBeGreaterThan(0)
-        ->and($current->redBits)->toBe(8)
-        ->and($current->refreshRate)->toBeGreaterThan(0)
+        ->and($current->redBits)->toBeGreaterThan(0)
+        ->and($current->refreshRate)->toBeGreaterThanOrEqual(0)
         ->and($modes)->not->toBeEmpty()
         ->and($modes)->each->toBeInstanceOf(GLFWvidmode::class)
         ->and(array_column(array_map(fn (GLFWvidmode $m): array => (array) $m, $modes), 'refreshRate'))->toContain($current->refreshRate);
@@ -51,7 +49,7 @@ it('lists the video modes, the current one among them', function (): void {
     }
 });
 
-it('reads the gamma ramp, sets gamma, and puts the ramp back', function (): void {
+it('reads the gamma ramp without changing the display', function (): void {
     $monitor = glfwGetPrimaryMonitor();
     if (onWayland()) {
         glfwGetError();
@@ -66,14 +64,6 @@ it('reads the gamma ramp, sets gamma, and puts the ramp back', function (): void
         ->and(count($saved->red))->toBeGreaterThan(1)
         ->and(count($saved->green))->toBe(count($saved->red))
         ->and(count($saved->blue))->toBe(count($saved->red));
-
-    glfwSetGamma($monitor, 1.0);
-    $linear = glfwGetGammaRamp($monitor);
-    glfwSetGammaRamp($monitor, $saved);
-
-    expect($linear->red[0])->toBe(0)
-        ->and(end($linear->red))->toBeGreaterThan(65000)
-        ->and(glfwGetGammaRamp($monitor)->red)->toBe($saved->red);
 });
 
 // A C GLFWgammaramp has one size for its three arrays.

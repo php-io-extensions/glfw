@@ -51,13 +51,14 @@ it('exposes every function, constant and class the stubs declare', function (): 
 });
 
 it('reports its version', function (): void {
-    expect(phpversion('glfw'))->toBe('0.11.1');
+    expect(phpversion('glfw'))->toBe('0.12.0');
 });
 
 it('carries the header values of its constants', function (): void {
-    expect([GLFW_VERSION_MAJOR, GLFW_VERSION_MINOR, GLFW_TRUE, GLFW_FALSE, GLFW_DONT_CARE])->toBe([3, 4, 1, 0, -1])
+    expect(GLFW_VERSION_MINOR)->toBeGreaterThanOrEqual(4)
+        ->and([GLFW_VERSION_MAJOR, GLFW_TRUE, GLFW_FALSE, GLFW_DONT_CARE])->toBe([3, 1, 0, -1])
         ->and([GLFW_FOCUSED, GLFW_VISIBLE, GLFW_FLOATING, GLFW_MOUSE_PASSTHROUGH, GLFW_POSITION_X])->toBe([0x20001, 0x20004, 0x20007, 0x2000D, 0x2000E])
-        ->and([GLFW_NO_API, GLFW_OPENGL_API, GLFW_OPENGL_CORE_PROFILE, GLFW_ANY_POSITION])->toBe([0, 0x30001, 0x32001, 0x80000000])
+        ->and([GLFW_NO_API, GLFW_OPENGL_API, GLFW_OPENGL_CORE_PROFILE, GLFW_ANY_POSITION])->toBe([0, 0x30001, 0x32001, 1 << 31])
         ->and([GLFW_PLATFORM_COCOA, GLFW_PLATFORM_WAYLAND, GLFW_PLATFORM_X11, GLFW_CONNECTED, GLFW_DISCONNECTED])->toBe([0x60002, 0x60003, 0x60004, 0x40001, 0x40002])
         ->and([GLFW_NO_ERROR, GLFW_INVALID_ENUM, GLFW_FEATURE_UNAVAILABLE])->toBe([0, 0x10003, 0x1000C]);
 });
