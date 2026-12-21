@@ -2,6 +2,8 @@
 
 ## 2026-12-21
 
+* [CI run 50712323055](https://github.com/php-io-extensions/glfw/actions/runs/50712323055) exposed missing NSGL pixel formats on hosted Macs. Separated the Cocoa and OpenGL checks and handled the unavailable format in the test helper.
+
 * 0.12.0 adds tag dispatch to APT and Homebrew, PHP 8.6 compatibility and Pest 5. Image lengths use 64-bit arithmetic. Unsigned timer counts and Vulkan surface values retain their full width on armhf. The default suite avoids elapsed-time limits, desktop animations and crash probes.
 
 ## 2026-12-04

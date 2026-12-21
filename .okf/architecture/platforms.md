@@ -25,6 +25,8 @@ sources:
 
 # Cocoa (macOS)
 
+Hosted Sequoia and Tahoe runners can create Cocoa windows while NSGL reports `GLFW_FORMAT_UNAVAILABLE` for the OpenGL 4.1 context. Only tests that need that context skip on this error. The native Cocoa window, view and monitor checks run independently.
+
 * Window icon → `GLFW_FEATURE_UNAVAILABLE`.
 * Current video mode in points (1800×1169 on a scaled Retina panel); `glfwGetVideoModes` lists pixel modes, so the current one is not in the list.
 * `GLFW_POSITION_Y` hint counted from the screen's bottom (3.4.0); `glfwSetWindowPos` correct.

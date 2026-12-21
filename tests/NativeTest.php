@@ -4,30 +4,40 @@ declare(strict_types=1);
 
 beforeEach(fn () => glfw());
 
-it('hands over the Cocoa window, view, display and GL context', function (): void {
+it('hands over the Cocoa window, view and display', function (): void {
     if (PHP_OS_FAMILY !== 'Darwin') {
         $this->markTestSkipped('Cocoa only');
     }
     $plain = hiddenWindow();
-    $gl = glWindow();
 
     expect(glfwGetCocoaWindow($plain))->not->toBe(0)
         ->and(glfwGetCocoaView($plain))->not->toBe(0)
         ->and(glfwGetNSGLContext($plain))->toBe(0)
-        ->and(glfwGetNSGLContext($gl))->not->toBe(0)
         ->and(glfwGetCocoaMonitor(glfwGetPrimaryMonitor()))->not->toBe(0);
 
     if (extension_loaded('appkit')) {
         $window = NSWindow::fromPointer(glfwGetCocoaWindow($plain));
         expect($window->contentView()->pointer())->toBe(glfwGetCocoaView($plain))
             ->and(glfwGetCocoaMonitor(glfwGetPrimaryMonitor()))->toBe(CGDisplay::mainDisplayID());
+    }
+
+    glfwDestroyWindow($plain);
+});
+
+it('hands over the native OpenGL context on Cocoa', function (): void {
+    if (PHP_OS_FAMILY !== 'Darwin') {
+        $this->markTestSkipped('Cocoa only');
+    }
+    $gl = glWindow();
+    expect(glfwGetNSGLContext($gl))->not->toBe(0);
+
+    if (extension_loaded('appkit')) {
         glfwMakeContextCurrent($gl);
         expect(NSOpenGLContext::currentContext()?->pointer())->toBe(glfwGetNSGLContext($gl));
         glfwMakeContextCurrent(null);
     }
 
     glfwDestroyWindow($gl);
-    glfwDestroyWindow($plain);
 });
 
 it('hands over the X11 or Wayland handles of the platform it runs', function (): void {

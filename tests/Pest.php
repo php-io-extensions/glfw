@@ -92,7 +92,20 @@ function hiddenWindow(int $width = 320, int $height = 200, array $hints = []): G
         glfwWindowHint($hint, $value);
     }
 
-    return glfwCreateWindow($width, $height, 'ext-glfw test') ?? throw new RuntimeException('glfwCreateWindow: ' . glfwGetError($description) . ' ' . $description);
+    glfwGetError();
+    $window = glfwCreateWindow($width, $height, 'ext-glfw test');
+    if ($window !== null) {
+        return $window;
+    }
+
+    $error = glfwGetError($description);
+    // Hosted Macs can provide Cocoa windows without an accelerated NSGL pixel format.
+    if (PHP_OS_FAMILY === 'Darwin' && ($hints[GLFW_CLIENT_API] ?? GLFW_NO_API) === GLFW_OPENGL_API
+        && $error === GLFW_FORMAT_UNAVAILABLE && str_starts_with($description, 'NSGL:')) {
+        test()->markTestSkipped($description);
+    }
+
+    throw new RuntimeException("glfwCreateWindow: $error $description", $error);
 }
 
 /** Process events until $until() holds or $seconds pass; true when it held. */
