@@ -12,7 +12,7 @@ beforeEach(function (): void {
 it('names the instance extensions a surface needs, and finds loader functions', function (): void {
     $extensions = glfwGetRequiredInstanceExtensions();
 
-    // A loader without a presentation driver offers no window surface extensions.
+    // A Vulkan loader that can present to no window system offers no window surface extensions.
     if ($extensions !== []) {
         expect($extensions)->toContain('VK_KHR_surface');
     }
@@ -26,13 +26,15 @@ it('makes a Vulkan surface on a window, which the device can present to', functi
         $this->markTestSkipped('ext-vulkan needs a 64-bit PHP int to adopt and destroy a VkSurfaceKHR');
     }
     if (! function_exists('vkCreateInstance') || glfwGetRequiredInstanceExtensions() === []) {
-        $this->markTestSkipped('needs ext-vulkan and a presentation driver');
+        $this->markTestSkipped('needs ext-vulkan and a Vulkan loader that can present to a window');
     }
     $info = new VkInstanceCreateInfo();
-    $info->enabledExtensionNames = [...glfwGetRequiredInstanceExtensions(), ...(PHP_OS_FAMILY === 'Darwin' ? ['VK_KHR_portability_enumeration'] : [])];
+    $info->ppEnabledExtensionNames = [...glfwGetRequiredInstanceExtensions(), ...(PHP_OS_FAMILY === 'Darwin' ? ['VK_KHR_portability_enumeration'] : [])];
+    $info->enabledExtensionCount = count($info->ppEnabledExtensionNames);
     $info->flags = PHP_OS_FAMILY === 'Darwin' ? VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR : 0;
-    expect(vkCreateInstance($info, null, $instance))->toBe(VK_SUCCESS);
-    vkEnumeratePhysicalDevices($instance, $devices);
+    expect(vkCreateInstance($info, 0, $instance))->toBe(VK_SUCCESS);
+    vkEnumeratePhysicalDevices($instance, $count, null);
+    vkEnumeratePhysicalDevices($instance, $count, $devices);
     $window = hiddenWindow(160, 120);
 
     $result = glfwCreateWindowSurface($instance->pointer(), $window, 0, $surface);
@@ -41,7 +43,7 @@ it('makes a Vulkan surface on a window, which the device can present to', functi
         ->and($surface)->not->toBe(0)
         ->and(glfwGetPhysicalDevicePresentationSupport($instance->pointer(), $devices[0]->pointer(), 0))->toBe(GLFW_TRUE);
 
-    vkDestroySurfaceKHR($instance, VkSurfaceKHR::fromPointer($surface), null);
+    vkDestroySurfaceKHR($instance, VkSurfaceKHR::fromPointer($surface), 0);
     glfwDestroyWindow($window);
-    vkDestroyInstance($instance, null);
+    vkDestroyInstance($instance, 0);
 });

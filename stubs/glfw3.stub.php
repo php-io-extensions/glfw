@@ -2412,10 +2412,9 @@ function glfwGetTime(): float {}
 
 function glfwSetTime(float $time): void {}
 
-/** Unsigned timer values beyond PHP_INT_MAX are decimal strings. */
-function glfwGetTimerValue(): int|string {}
+function glfwGetTimerValue(): int {}
 
-function glfwGetTimerFrequency(): int|string {}
+function glfwGetTimerFrequency(): int {}
 
 /* Context */
 
@@ -2434,7 +2433,7 @@ function glfwExtensionSupported(string $extension): int {}
 /** The address of a GL function, 0 when the current context has none. */
 function glfwGetProcAddress(string $procname): int {}
 
-/* Vulkan: a surface beyond the 32-bit PHP int range is a decimal string. */
+/* Vulkan: instances, devices and surfaces are their handle values as ints */
 
 /**
  * Before glfwInit(): the vkGetInstanceProcAddr address GLFW loads Vulkan through, instead of searching
@@ -2456,4 +2455,4 @@ function glfwGetPhysicalDevicePresentationSupport(int $instance, int $device, in
 function glfwGetInstanceProcAddress(int $instance, string $procname): int {}
 
 /** The VkResult; $surface gets the VkSurfaceKHR on VK_SUCCESS. $allocator is a VkAllocationCallbacks address or 0. */
-function glfwCreateWindowSurface(int $instance, GLFWwindow $window, int $allocator, int|string|null &$surface): int {}
+function glfwCreateWindowSurface(int $instance, GLFWwindow $window, int $allocator, ?int &$surface): int {}

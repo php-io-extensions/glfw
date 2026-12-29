@@ -50,7 +50,7 @@ Bindings are the C API with these translations:
 - A `const GLFWvidmode *` GLFW returns is a copied `GLFWvidmode`. A list GLFW returns or hands a callback with a count (`glfwGetMonitors`, `glfwGetVideoModes`, `glfwGetRequiredInstanceExtensions`, `glfwGetJoystickAxes`, `glfwGetJoystickButtons`, `glfwGetJoystickHats`, the drop callback's paths) is a PHP list.
 - `GLFWgammaramp` holds three lists of 16-bit ints, one length (the C struct's `size`). `GLFWimage` holds RGBA8 pixels as a string of 4 × width × height bytes; `glfwCreateCursor($image, $xhot, $yhot)` takes one, and `glfwSetWindowIcon($window, $count, $images)` takes a list of them and its C count. `GLFWallocator` holds the addresses of three C allocation functions and their user data.
 - Addresses and native handles are PHP integers. On 32-bit PHP, a negative address retains all 32 bits. Check for zero to detect a null pointer.
-- `glfwGetTimerValue()` and `glfwGetTimerFrequency()` return a decimal string when the unsigned count exceeds `PHP_INT_MAX`.
+- `glfwGetTimerValue()` and `glfwGetTimerFrequency()` return GLFW's unsigned 64-bit count as a PHP int.
 - A callback is a PHP callable or `null`, called directly from GLFW with the C arguments, a `GLFWwindow` first. A `glfwSet*Callback` returns the callable it replaces, or `null`.
 - A C `int` is an `int`, `GLFW_TRUE`/`GLFW_FALSE` included (`glfwInit`, `glfwWindowShouldClose`, focus callbacks). An int argument converts to C `int` as C converts it.
 - `pointer()` is the address, 0 once the window or cursor is destroyed or the monitor disconnected; `fromPointer(0)` is `null`.
@@ -99,7 +99,7 @@ An OpenGL window turns vsync off and on with `glfwSwapInterval(0)` and `glfwSwap
 
 ## Vulkan
 
-On 32-bit PHP, Vulkan surfaces still occupy 64 bits. A surface above `PHP_INT_MAX` is returned as a decimal string. Casting it to an integer loses bits.
+A Vulkan surface is its handle value as a PHP int.
 
 On 64-bit PHP, pass handles between GLFW and ext-vulkan using `pointer()` and `fromPointer()` as follows.
 

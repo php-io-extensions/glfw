@@ -51,7 +51,7 @@ it('exposes every function, constant and class the stubs declare', function (): 
 });
 
 it('reports its version', function (): void {
-    expect(phpversion('glfw'))->toBe('0.12.0');
+    expect(phpversion('glfw'))->toBe('0.12.1');
 });
 
 it('carries the header values of its constants', function (): void {

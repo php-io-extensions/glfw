@@ -51,7 +51,13 @@ it('moves and resizes, measuring its framebuffer in pixels and its frame in scre
 
     glfwSetWindowPos($window, 100, 120);
     glfwSetWindowSize($window, 400, 300);
-    glfwPollEvents();
+    // A window system carries a resize out in its own time: events are processed until the window
+    // reports the size. The seconds are only so a window that never takes it ends the test.
+    pumpUntil(function () use ($window): bool {
+        glfwGetWindowSize($window, $w, $h);
+
+        return [$w, $h] === [400, 300];
+    }, 5.0);
     glfwGetWindowPos($window, $x, $y);
     glfwGetWindowSize($window, $w, $h);
     glfwGetFramebufferSize($window, $fw, $fh);

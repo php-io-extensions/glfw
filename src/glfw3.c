@@ -1,5 +1,4 @@
 #include "runtime.h"
-#include <inttypes.h>
 #include "../stubs/glfw3_arginfo.h"
 
 zend_class_entry *glfw_ce_GLFWwindow;
@@ -1543,26 +1542,16 @@ ZEND_FUNCTION(glfwSetTime)
 	glfwSetTime(time);
 }
 
-/* A nanosecond counter exceeds a signed 32-bit PHP int after just over two seconds. */
-static void glfw_uint64(zval *out, uint64_t value)
-{
-	if (value > ZEND_LONG_MAX) {
-		ZVAL_STR(out, strpprintf(0, "%" PRIu64, value));
-	} else {
-		ZVAL_LONG(out, (zend_long) value);
-	}
-}
-
 ZEND_FUNCTION(glfwGetTimerValue)
 {
 	ZEND_PARSE_PARAMETERS_NONE();
-	glfw_uint64(return_value, glfwGetTimerValue());
+	RETURN_LONG((zend_long) glfwGetTimerValue());
 }
 
 ZEND_FUNCTION(glfwGetTimerFrequency)
 {
 	ZEND_PARSE_PARAMETERS_NONE();
-	glfw_uint64(return_value, glfwGetTimerFrequency());
+	RETURN_LONG((zend_long) glfwGetTimerFrequency());
 }
 
 /* ---- Context -------------------------------------------------------------- */
@@ -1693,12 +1682,6 @@ ZEND_FUNCTION(glfwCreateWindowSurface)
 	VkSurfaceKHR surface = 0;
 	VkResult result = glfwCreateWindowSurface((VkInstance) (uintptr_t) instance, window,
 		(const VkAllocationCallbacks *) (uintptr_t) allocator, &surface);
-#if SIZEOF_ZEND_LONG == 4
-	zval handle;
-	glfw_uint64(&handle, surface);
-	ZEND_TRY_ASSIGN_REF_VALUE(surface_ref, &handle);
-#else
 	ZEND_TRY_ASSIGN_REF_LONG(surface_ref, (zend_long) (uintptr_t) surface);
-#endif
 	RETURN_LONG(result);
 }
