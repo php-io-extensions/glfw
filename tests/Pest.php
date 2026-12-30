@@ -18,6 +18,11 @@ function vulkanLoader(): int
 /** macOS and Linux signal numbers a kept refusal's probe dies by. */
 const PROBE_SIGBUS = PHP_OS_FAMILY === 'Darwin' ? 10 : 7;
 const PROBE_SIGSEGV = 11;
+const PROBE_SIGABRT = 6;
+// Linux distributions also ship GLFW with native assertions enabled.
+const PROBE_FATAL_SIGNALS = PHP_OS_FAMILY === 'Linux'
+    ? [PROBE_SIGSEGV, PROBE_SIGBUS, PROBE_SIGABRT]
+    : [PROBE_SIGSEGV, PROBE_SIGBUS];
 
 /** Skips a tests/Probes test unless the loaded ext-glfw is a probe build (--enable-glfw-probes). */
 function requireProbeBuild(): void
@@ -28,15 +33,15 @@ function requireProbeBuild(): void
 }
 
 /**
- * Runs $code in a child of this PHP with only ext-glfw loaded, GLFW initialised and windows hidden.
- * $siteOff names the kept site GLFW_PROBE_OFF turns off, null keeps every site. $gmalloc runs the
- * child under libgmalloc (macOS) with Zend's allocator off, so an over-read faults at the guard page.
+ * Runs $code in a child of this PHP with only ext-glfw loaded, GLFW initialised and hidden windows without an OpenGL context.
+ * $siteOff names the kept site GLFW_PROBE_OFF turns off, null keeps every site. $guardPages runs the
+ * child under libgmalloc (macOS) or Electric Fence (Linux) with Zend's allocator off, so an over-read faults at the guard page.
  *
  * @return array{signal: ?int, stdout: string}
  */
-function glfwProbe(string $code, ?string $siteOff, bool $gmalloc = false): array
+function glfwProbe(string $code, ?string $siteOff, bool $guardPages = false): array
 {
-    $script = "<?php\ndeclare(strict_types=1);\nglfwInit();\nglfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);\ntry {\n".$code."\n} catch (Throwable \$t) {\n    echo 'REFUSED ', get_class(\$t), ': ', \$t->getMessage(), \"\\n\";\n}\necho \"SURVIVED\\n\";\n";
+    $script = "<?php\ndeclare(strict_types=1);\nglfwInit();\nglfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);\nglfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);\ntry {\n".$code."\n} catch (Throwable \$t) {\n    echo 'REFUSED ', get_class(\$t), ': ', \$t->getMessage(), \"\\n\";\n}\necho \"SURVIVED\\n\";\n";
     $file = tempnam(sys_get_temp_dir(), 'glfw-probe');
     file_put_contents($file, $script);
 
@@ -46,8 +51,13 @@ function glfwProbe(string $code, ?string $siteOff, bool $gmalloc = false): array
     if ($siteOff !== null) {
         $env['GLFW_PROBE_OFF'] = $siteOff;
     }
-    if ($gmalloc && PHP_OS_FAMILY === 'Darwin') {
+    if ($guardPages && PHP_OS_FAMILY === 'Darwin') {
         $env['DYLD_INSERT_LIBRARIES'] = '/usr/lib/libgmalloc.dylib';
+        $env['USE_ZEND_ALLOC'] = '0';
+    } elseif ($guardPages && PHP_OS_FAMILY === 'Linux') {
+        $env['LD_PRELOAD'] = 'libefence.so';
+        $env['EF_ALIGNMENT'] = '16';
+        $env['EF_ALLOW_MALLOC_0'] = '1';
         $env['USE_ZEND_ALLOC'] = '0';
     }
 

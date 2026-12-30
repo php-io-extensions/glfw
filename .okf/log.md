@@ -2,6 +2,8 @@
 
 ## 2026-12-30
 
+* GLFW probes use windows without OpenGL. Linux image probes use Electric Fence, and the Linux signal checks include SIGABRT.
+
 * [CI](runbooks/build.md#ci) groups PHP builds by system as GTK does. Each job runs probes against its own probe module. Version tags still dispatch both Homebrew and APT builds.
 
 ## 2026-12-28

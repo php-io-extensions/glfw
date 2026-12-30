@@ -8,14 +8,14 @@ declare(strict_types=1);
 
 beforeEach(fn () => requireProbeBuild());
 
-it('refuses a joystick ID past GLFW_JOYSTICK_LAST, which GLFW indexes past its array (SIGSEGV) without the refusal', function (string $call): void {
+it('refuses a joystick ID past GLFW_JOYSTICK_LAST, which GLFW indexes past its array without the refusal', function (string $call): void {
     $kept = glfwProbe($call.';', null);
     $off = glfwProbe($call.';', 'glfw-joystick-id');
 
     expect($kept['signal'])->toBeNull()
         ->and($kept['stdout'])->toContain('REFUSED ValueError')
         ->and($kept['stdout'])->toContain('must be between GLFW_JOYSTICK_1 and GLFW_JOYSTICK_LAST')
-        ->and($off['signal'])->toBeIn([PROBE_SIGSEGV, PROBE_SIGBUS]);
+        ->and($off['signal'])->toBeIn(PROBE_FATAL_SIGNALS);
 })->with([
     'set' => ['glfwSetJoystickUserPointer(0x7fffffff, 1)'],
     'get' => ['glfwGetJoystickUserPointer(0x7fffffff)'],

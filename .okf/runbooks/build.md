@@ -29,6 +29,8 @@ Sequoia runs all six PHP builds. Tahoe runs 8.6 ZTS. Golden Gate runs 8.4 NTS wh
 
 Each job also builds its first PHP module with `--enable-glfw-probes` and runs `tests/Probes` separately. Probe children use `PHPGLFW_PROBE_EXT` to load that exact module. Without it they use the installed `glfw.so`.
 
+Probe windows request `GLFW_NO_API` so that a runner without OpenGL can still create them. On Linux, install `electric-fence` for the image probes. Both sides of each image probe use the same guard pages there. Linux builds can abort on a native assertion (SIGABRT) before a memory fault occurs.
+
 # Package builds
 
 Tags matching `v*` dispatch builds to both packaging repositories. Homebrew detects the linked GLFW keg. APT derives the runtime dependency from the library symbols and backports GLFW 3.4 on Noble. On headless Linux, run Pest under `xvfb-run -a -s "-screen 0 1280x1024x24 -noreset"` so X11 stays available across GLFW restarts.

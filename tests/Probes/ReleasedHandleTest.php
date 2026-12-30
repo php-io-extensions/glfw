@@ -7,7 +7,7 @@ declare(strict_types=1);
 
 beforeEach(fn () => requireProbeBuild());
 
-it('refuses a destroyed window, which GLFW dereferences (SIGSEGV) without the refusal', function (string $call): void {
+it('refuses a destroyed window, which GLFW dereferences without the refusal', function (string $call): void {
     $code = "\$window = glfwCreateWindow(64, 64, 'probe');\nglfwDestroyWindow(\$window);\n{$call};";
 
     $kept = glfwProbe($code, null);
@@ -16,7 +16,7 @@ it('refuses a destroyed window, which GLFW dereferences (SIGSEGV) without the re
     expect($kept['signal'])->toBeNull()
         ->and($kept['stdout'])->toContain('REFUSED ValueError')
         ->and($kept['stdout'])->toContain('GLFWwindow has been destroyed')
-        ->and($off['signal'])->toBeIn([PROBE_SIGSEGV, PROBE_SIGBUS]);
+        ->and($off['signal'])->toBeIn(PROBE_FATAL_SIGNALS);
 })->with([
     'title' => ["glfwSetWindowTitle(\$window, 'x')"],
     'position' => ['glfwGetWindowPos($window, $x, $y)'],

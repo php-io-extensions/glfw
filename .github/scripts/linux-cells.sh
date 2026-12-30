@@ -149,7 +149,7 @@ for series in $SERIES_LIST; do
 
         if [[ -z "$provisioned" ]]; then
             # shellcheck disable=SC2046 # one package per word
-            apt-get install -y -qq --no-install-recommends $(composer_json "$php" packages) > /dev/null
+            apt-get install -y -qq --no-install-recommends electric-fence $(composer_json "$php" packages) > /dev/null
             provisioned=yes
         fi
         while IFS= read -r name; do
