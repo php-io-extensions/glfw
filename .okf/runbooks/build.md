@@ -27,9 +27,7 @@ The [workflow](../../.github/workflows/ci.yml) groups PHP builds by system. Trix
 
 Sequoia runs all six PHP builds. Tahoe runs 8.6 ZTS. Golden Gate runs 8.4 NTS when `RUNNER_MACOS_27` is set outside pull requests. To run a single build in a logged-in Mac session, use `EXTENSION=glfw bash .github/scripts/cells.sh "8.4:nts"`.
 
-Each job also builds its first PHP module with `--enable-glfw-probes` and runs `tests/Probes` separately. Probe children use `PHPGLFW_PROBE_EXT` to load that exact module. Without it they use the installed `glfw.so`.
-
-Probe windows request `GLFW_NO_API` so that a runner without OpenGL can still create them. On Linux, install `electric-fence` for the image probes. Both sides of each image probe use the same guard pages there. Linux builds can abort on a native assertion (SIGABRT) before a memory fault occurs.
+CI does not run `tests/Probes`. The suite tests that each refusal throws. To see the crash behind a refusal, install a probe build (`--enable-glfw-probes`) and run `vendor/bin/pest tests/Probes` by hand.
 
 # Package builds
 

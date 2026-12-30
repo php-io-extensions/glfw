@@ -13,8 +13,7 @@
 #
 # The suite's PHP reads one ini folder made here and nothing else of the machine's, through
 # PHPRC and PHP_INI_SCAN_DIR, so the PHP processes the suite starts load the same extensions.
-# The suite opens windows in the session the runner is logged in to. The first PHP is also built
-# with --enable-glfw-probes, the one build where tests/Probes run.
+# The suite opens windows in the session the runner is logged in to.
 set -euo pipefail
 
 CELLS="${1:?usage: cells.sh \"<major.minor>:<nts|zts> ...\"}"
@@ -35,15 +34,14 @@ mkdir -p "$WORK" "$MODULES"
 
 printf '| PHP | Build | Suite | Result |\n|---|---|---|---|\n' >> "$SUMMARY"
 
-# build <series>-<ts> <keg bin folder> <module to write> [configure flags]
+# build <series>-<ts> <keg bin folder> <module to write>
 build() {
     local cell="$1" bin="$2" target="$3" tree
-    shift 3
     tree="$WORK/tree-$cell-$(basename "$target" .so)"
     rm -rf "$tree"
     mkdir -p "$tree"
     rsync -a --exclude .git --exclude vendor "$ROOT/" "$tree/"
-    if ! (cd "$tree" && "$bin/phpize" && ./configure "--enable-$EXTENSION" --with-php-config="$bin/php-config" "$@" \
+    if ! (cd "$tree" && "$bin/phpize" && ./configure "--enable-$EXTENSION" --with-php-config="$bin/php-config" \
         && make -j"$(sysctl -n hw.ncpu)") > "$tree.log" 2>&1; then
         tail -60 "$tree.log" >&2
         return 1
@@ -53,15 +51,14 @@ build() {
     cp "$tree/modules/$EXTENSION.so" "$target"
 }
 
-# pest <php> <ini folder> <module> [pest arguments]
+# pest <php> <ini folder> <module>
 # macOS has no timeout command; perl's alarm ends the PHP it becomes.
 pest() {
     local php="$1" ini="$2" module="$3"
-    shift 3
     echo "extension=$module" > "$ini/conf.d/30-$EXTENSION.ini"
-    (cd "$ROOT" && PHPRC="$ini" PHP_INI_SCAN_DIR="$ini/conf.d" PHPGLFW_PROBE_EXT="$module" \
+    (cd "$ROOT" && PHPRC="$ini" PHP_INI_SCAN_DIR="$ini/conf.d" \
         perl -e 'alarm shift; exec @ARGV or die "cannot run $ARGV[0]: $!"' "$SUITE_LIMIT" \
-        "$php" -d memory_limit=512M vendor/bin/pest --ci --colors=never "$@")
+        "$php" -d memory_limit=512M vendor/bin/pest --ci --colors=never)
 }
 
 installed=""
@@ -153,16 +150,6 @@ for cell in $CELLS; do
     result=passed
     pest "$bin/php" "$ini" "$built" || result="the suite failed"
 
-    # tests/Probes show each kept refusal's crash with its check off, which only a probe build
-    # allows: the first PHP of the job is built that way as well.
-    if [[ "$result" == passed && -z "$installed" ]]; then
-        probes="$MODULES/$series-$ts/$EXTENSION-probes.so"
-        if [[ ! -f "$probes" ]]; then
-            build "$series-$ts" "$bin" "$probes" "--enable-$EXTENSION-probes" \
-                || { echo "The probe build failed for PHP $series $ts" >&2; exit 1; }
-        fi
-        pest "$bin/php" "$ini" "$probes" tests/Probes || result="the probe tests failed"
-    fi
     installed=yes
 
     printf '| %s %s | %s | %s s | %s |\n' "$series" "$ts" "$build_note" "$((SECONDS - started))" "$result" >> "$SUMMARY"

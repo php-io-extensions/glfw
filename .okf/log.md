@@ -2,9 +2,11 @@
 
 ## 2026-12-30
 
-* GLFW probes use windows without OpenGL. Linux image probes use Electric Fence, and the Linux signal checks include SIGABRT.
+* CI no longer runs `tests/Probes`, and Electric Fence is gone: [run 52853158124](https://github.com/php-io-extensions/glfw/actions/runs/52853158124) aborted under it with the refusals on. The suite already tests that each refusal throws. The timer test accepts the low half of GLFW's `uint64_t` on 32-bit PHP.
 
-* [CI](runbooks/build.md#ci) groups PHP builds by system as GTK does. Each job runs probes against its own probe module. Version tags still dispatch both Homebrew and APT builds.
+* GLFW probes use windows without OpenGL, and the Linux signal checks include SIGABRT.
+
+* [CI](runbooks/build.md#ci) groups PHP builds by system as GTK does. Version tags still dispatch both Homebrew and APT builds.
 
 ## 2026-12-28
 

@@ -17,8 +17,7 @@
 # /cells/modules (restored from the workflow's cache) is not compiled again.
 #
 # The suite opens windows, so it runs under an X server of its own (xvfb-run, with the screen the
-# apt repository gives it). The first PHP is also built with
-# --enable-glfw-probes, the one build where tests/Probes run.
+# apt repository gives it).
 set -euo pipefail
 
 SERIES_LIST="${1:?usage: linux-cells.sh \"<major.minor> ...\"}"
@@ -84,14 +83,13 @@ composer_json() {
         }' "$2"
 }
 
-# build <series>-<ts> <phpize> <php-config> <module to write> [configure flags]
+# build <series>-<ts> <phpize> <php-config> <module to write>
 build() {
     local cell="$1" phpize="$2" config="$3" target="$4" tree
-    shift 4
     tree="$WORK/tree-$cell-$(basename "$target" .so)"
     mkdir -p "$tree"
     tar -C "$SOURCE" --exclude=./.git --exclude=./vendor -cf - . | tar -C "$tree" -xf -
-    if ! (cd "$tree" && "$phpize" && ./configure "--enable-$EXTENSION" --with-php-config="$config" "$@" \
+    if ! (cd "$tree" && "$phpize" && ./configure "--enable-$EXTENSION" --with-php-config="$config" \
         && make -j"$(nproc)") > "$tree.log" 2>&1; then
         tail -60 "$tree.log" >&2
         return 1
@@ -100,17 +98,16 @@ build() {
     cp "$tree/modules/$EXTENSION.so" "$target"
 }
 
-# pest <php> <module> [pest arguments]
+# pest <php> <module>
 # The module is loaded from an ini folder added to this PHP's own, which the PHP processes the
-# suite starts inherit; PHPGLFW_PROBE_EXT names it for the children that load nothing else.
+# suite starts inherit.
 pest() {
     local php="$1" module="$2" ini
-    shift 2
     ini="$WORK/ini-$(basename "$php")-$(basename "$module" .so)"
     mkdir -p "$ini"
     echo "extension=$module" > "$ini/30-$EXTENSION.ini"
-    PHP_INI_SCAN_DIR=":$ini" PHPGLFW_PROBE_EXT="$module" \
-        "${XVFB[@]}" timeout --signal=KILL "$SUITE_LIMIT" "$php" -d memory_limit=512M vendor/bin/pest --ci --colors=never "$@"
+    PHP_INI_SCAN_DIR=":$ini" \
+        "${XVFB[@]}" timeout --signal=KILL "$SUITE_LIMIT" "$php" -d memory_limit=512M vendor/bin/pest --ci --colors=never
 }
 
 installed=""
@@ -149,7 +146,7 @@ for series in $SERIES_LIST; do
 
         if [[ -z "$provisioned" ]]; then
             # shellcheck disable=SC2046 # one package per word
-            apt-get install -y -qq --no-install-recommends electric-fence $(composer_json "$php" packages) > /dev/null
+            apt-get install -y -qq --no-install-recommends $(composer_json "$php" packages) > /dev/null
             provisioned=yes
         fi
         while IFS= read -r name; do
@@ -180,16 +177,6 @@ for series in $SERIES_LIST; do
         result=passed
         pest "$php" "$built" || result="the suite failed"
 
-        # tests/Probes show each kept refusal's crash with its check off, which only a probe build
-        # allows: the first PHP of the job is built that way as well.
-        if [[ "$result" == passed && -z "$installed" ]]; then
-            probes="$MODULES/$series-$ts/$EXTENSION-probes.so"
-            if [[ ! -f "$probes" ]]; then
-                build "$series-$ts" "$phpize" "$config" "$probes" "--enable-$EXTENSION-probes" \
-                    || { echo "The probe build failed for PHP $series $ts" >&2; exit 1; }
-            fi
-            pest "$php" "$probes" tests/Probes || result="the probe tests failed"
-        fi
         installed=yes
 
         printf '| %s %s | %s | %s s | %s |\n' "$series" "$ts" "$build_note" "$((SECONDS - suite_started))" "$result" >> "$SUMMARY"

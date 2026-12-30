@@ -21,6 +21,11 @@ it('sets the clock and reads the native timer', function (): void {
 
     expect(glfwGetTime())->toBeGreaterThanOrEqual(10.0)
         ->and(glfwGetTimerFrequency())->toBeGreaterThan(0)
-        ->and((string) $value)->toMatch('/^[0-9]+$/')
-        ->and(glfwGetTimerValue())->toBeGreaterThanOrEqual($value);
+        ->and($value)->toBeInt();
+
+    // GLFW counts in a uint64_t: a 32-bit PHP int holds its low half, which goes negative and wraps.
+    if (PHP_INT_SIZE === 8) {
+        expect($value)->toBeGreaterThan(0)
+            ->and(glfwGetTimerValue())->toBeGreaterThanOrEqual($value);
+    }
 });

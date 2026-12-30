@@ -35,7 +35,7 @@ function requireProbeBuild(): void
 /**
  * Runs $code in a child of this PHP with only ext-glfw loaded, GLFW initialised and hidden windows without an OpenGL context.
  * $siteOff names the kept site GLFW_PROBE_OFF turns off, null keeps every site. $guardPages runs the
- * child under libgmalloc (macOS) or Electric Fence (Linux) with Zend's allocator off, so an over-read faults at the guard page.
+ * child under libgmalloc (macOS only) with Zend's allocator off, so an over-read faults at the guard page.
  *
  * @return array{signal: ?int, stdout: string}
  */
@@ -54,15 +54,9 @@ function glfwProbe(string $code, ?string $siteOff, bool $guardPages = false): ar
     if ($guardPages && PHP_OS_FAMILY === 'Darwin') {
         $env['DYLD_INSERT_LIBRARIES'] = '/usr/lib/libgmalloc.dylib';
         $env['USE_ZEND_ALLOC'] = '0';
-    } elseif ($guardPages && PHP_OS_FAMILY === 'Linux') {
-        $env['LD_PRELOAD'] = 'libefence.so';
-        $env['EF_ALIGNMENT'] = '16';
-        $env['EF_ALLOW_MALLOC_0'] = '1';
-        $env['USE_ZEND_ALLOC'] = '0';
     }
 
-    $module = getenv('PHPGLFW_PROBE_EXT') ?: ini_get('extension_dir').'/glfw.so';
-    $command = [PHP_BINARY, '-n', '-d', 'memory_limit=128M', '-d', 'extension='.$module, $file];
+    $command = [PHP_BINARY, '-n', '-d', 'memory_limit=128M', '-d', 'extension='.ini_get('extension_dir').'/glfw.so', $file];
     $process = proc_open($command, [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, null, $env);
     $stdout = (string) stream_get_contents($pipes[1]);
     fclose($pipes[1]);

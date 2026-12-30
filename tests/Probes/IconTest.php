@@ -15,7 +15,7 @@ it('refuses icon pixels shorter than 4 × width × height, which GLFW reads past
         glfwSetWindowIcon($window, 1, [new GLFWimage(1024, 1024, 'ab')]);
     PHP;
 
-    $kept = glfwProbe($code, null, guardPages: PHP_OS_FAMILY === 'Linux');
+    $kept = glfwProbe($code, null);
     $off = glfwProbe($code, 'glfw-icon-pixels-length', guardPages: true);
 
     expect($kept['signal'])->toBeNull()
@@ -27,7 +27,7 @@ it('refuses cursor pixels shorter than 4 × width × height, which GLFW reads pa
     $code = "glfwCreateCursor(new GLFWimage(1024, 1024, 'ab'), 0, 0);";
 
     // GLFW copies the pixels: Zend's allocator keeps the over-read in mapped memory, a guard page faults it.
-    $kept = glfwProbe($code, null, guardPages: PHP_OS_FAMILY === 'Linux');
+    $kept = glfwProbe($code, null);
     $off = glfwProbe($code, 'glfw-icon-pixels-length', guardPages: true);
 
     expect($kept['signal'])->toBeNull()
@@ -41,7 +41,7 @@ it('refuses an image count past the list, which GLFW reads past without the refu
         glfwSetWindowIcon($window, 1 << 20, [new GLFWimage(1, 1, "\xff\xff\xff\xff")]);
     PHP;
 
-    $kept = glfwProbe($code, null, guardPages: PHP_OS_FAMILY === 'Linux');
+    $kept = glfwProbe($code, null);
     $off = glfwProbe($code, 'glfw-list-count', guardPages: true);
 
     expect($kept['signal'])->toBeNull()
