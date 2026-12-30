@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-30
+
+* [CI](runbooks/build.md#ci) groups PHP builds by system as GTK does. Each job runs probes against its own probe module. Version tags still dispatch both Homebrew and APT builds.
+
 ## 2026-12-28
 
 * **0.12.1**, since v0.12.0 is published and this tree differs from it in what follows.

@@ -5,7 +5,7 @@ description: Build ext-glfw into Homebrew PHP 8.4 NTS/ZTS and on the Pi, and run
 resource: install-macos.sh
 tags: [glfw, build, test]
 status: draft
-generated: { by: claude-fable/5.1, at: 2026-10-08T00:00:00Z }
+generated: { by: claude-fable/5.1, at: 2026-12-30T22:06:00Z }
 sources:
   - id: mac
     resource: install-macos.sh
@@ -20,6 +20,14 @@ sources:
 `./install-macos.sh` builds a disposable copy per PHP (default: Homebrew php@8.4 and php@8.4-zts), installs `glfw.so` into its extension_dir, ad-hoc signs it, writes `30-glfw.ini` unless an ini there already loads glfw.[^mac] Needs `brew install glfw` (pkg-config `glfw3 >= 3.4`).
 
 Run `composer install` and then `php84 -d memory_limit=512M vendor/bin/pest` on each PHP. Pest 5 opens windows and switches to full screen. Crash probes are excluded from the default suite.
+
+# CI
+
+The [workflow](../../.github/workflows/ci.yml) groups PHP builds by system. Trixie, Noble and Resolute each run on x86, Arm64 and 32 (ARMv7). Each container runs Pest under Xvfb on PHP 8.4 through 8.6 ZTS and each available NTS build. Noble gets GLFW 3.4 from the signed php-io-extensions APT repository.
+
+Sequoia runs all six PHP builds. Tahoe runs 8.6 ZTS. Golden Gate runs 8.4 NTS when `RUNNER_MACOS_27` is set outside pull requests. To run a single build in a logged-in Mac session, use `EXTENSION=glfw bash .github/scripts/cells.sh "8.4:nts"`.
+
+Each job also builds its first PHP module with `--enable-glfw-probes` and runs `tests/Probes` separately. Probe children use `PHPGLFW_PROBE_EXT` to load that exact module. Without it they use the installed `glfw.so`.
 
 # Package builds
 

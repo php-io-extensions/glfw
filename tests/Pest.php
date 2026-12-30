@@ -51,7 +51,8 @@ function glfwProbe(string $code, ?string $siteOff, bool $gmalloc = false): array
         $env['USE_ZEND_ALLOC'] = '0';
     }
 
-    $command = [PHP_BINARY, '-n', '-d', 'memory_limit=128M', '-d', 'extension='.ini_get('extension_dir').'/glfw.so', $file];
+    $module = getenv('PHPGLFW_PROBE_EXT') ?: ini_get('extension_dir').'/glfw.so';
+    $command = [PHP_BINARY, '-n', '-d', 'memory_limit=128M', '-d', 'extension='.$module, $file];
     $process = proc_open($command, [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, null, $env);
     $stdout = (string) stream_get_contents($pipes[1]);
     fclose($pipes[1]);
